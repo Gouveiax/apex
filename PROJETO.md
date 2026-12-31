@@ -118,7 +118,7 @@ Os números abaixo são pontos de partida e ficam em um único arquivo de config
 4. **Prontidão baixa:** manter a carga e tirar uma série de cada exercício (mínimo de uma). O treino não conta como queda de desempenho.
 5. **Primeira vez no exercício:** sem sugestão de carga. Orientar a começar leve e subir até sobrar cerca de 3 repetições.
 6. **Reduzir 5%:** ficou abaixo do mínimo da faixa em duas ou mais séries válidas, em duas sessões seguidas.
-7. **Subir:** todas as séries válidas chegaram ao topo da faixa, RIR informado e médio igual ou maior que o alvo, e técnica boa.
+7. **Subir:** todas as séries válidas chegaram ao topo da faixa, RIR informado e médio igual ou maior que o alvo, técnica boa e sem dor. Em exercícios por tempo ou distância, o RIR não se aplica e não é pedido.
 8. **Manter:** qualquer outro caso, buscando mais uma repetição.
 
 **Incrementos padrão:** 2,5 kg para membros superiores, 5 kg para agachamento e terra, menor carga disponível para isolados. Se o aumento passar de 10% da carga atual, primeiro ampliar a faixa em 2 repetições. Arredondar para a carga que existe no equipamento.
@@ -184,6 +184,8 @@ Fazer uma por vez. Ao fim de cada uma: testes passando, resumo do que funciona e
    Pronto quando: exportar, apagar tudo e restaurar devolve exatamente os mesmos dados.
 
 Usar o app de verdade por duas semanas a partir da etapa 3, antes de seguir para a versão 2. Até a etapa 5, os dados ficam só no aparelho: incluir já na etapa 3 um botão simples de exportar cópia em JSON.
+
+> Situação em 31/12/2026: etapas 1 a 4 construídas. Triagem de saúde e restauração de cópia foram adiantadas da etapa 6. Próxima: etapa 5.
 
 ## 12. Primeiro comando
 

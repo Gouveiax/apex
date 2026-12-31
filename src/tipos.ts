@@ -37,6 +37,8 @@ export interface Perfil extends Registro {
   equipamentos: Equipamento[]; limitacoes: RegiaoLimitacao[]; observacoes: string;
   tema: 'escuro' | 'claro';
   semanaLeve: boolean;
+  /** Triagem de saúde; ausente até ser respondida. */
+  triagem?: { data: string; algumSim: boolean };
 }
 export interface Ficha extends Registro { nome: string; ordem: number; arquivada: boolean }
 export interface FichaExercicio extends Registro {
