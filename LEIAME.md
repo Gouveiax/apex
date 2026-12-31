@@ -1,0 +1,40 @@
+# Homem Funcional
+
+App pessoal de treino que funciona no navegador e pode ser instalado no celular. O plano completo está em `PROJETO.md`.
+
+## Abrir no computador
+
+Precisa do Node.js 22 ou mais novo. No terminal, dentro desta pasta:
+
+```
+npm install
+npm run dev
+```
+
+Abra o endereço que aparecer. Os dados ficam no navegador usado, separados dos dados do celular.
+
+## Usar no celular
+
+O app precisa estar em um endereço `https` para ser instalado e funcionar sem internet.
+
+1. `npm run build` gera a pasta `dist`.
+2. Publique a pasta `dist` em uma hospedagem de site estático, com todas as rotas apontando para `index.html`.
+3. Abra o endereço no celular e escolha "Adicionar à Tela de Início".
+
+Use sempre o mesmo endereço: os dados ficam presos a ele. Até existir a nuvem (etapa 5), baixe uma cópia em Perfil toda semana.
+
+## Comandos
+
+- `npm test`: testes automáticos
+- `npm run build`: confere os tipos e gera a versão final
+
+## Onde está cada coisa
+
+- `src/regras`: regras de carga; os números ficam em `config.ts`
+- `src/dados`: banco local, exercícios, fichas, treinos e cópia
+- `src/telas`: telas do app
+- `testes`: testes automáticos
+
+## Atenção para a etapa 5
+
+Cada item de `treinos.itens` guarda também `original` e `sugestao` (tipo `ItemTreino`, em `src/tipos.ts`). A sincronização precisa preservar os dois campos.

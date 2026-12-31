@@ -26,7 +26,7 @@ export function Fichas() {
         <section className="fi-aviso" aria-live="polite">
           <h2>Ajustes pelo seu perfil</h2>
           <ul>
-            {resultado.trocas.map((t) => <li key={t.dia + t.de}>{t.dia}: {t.de} trocado por {t.para}, {t.motivo}.</li>)}
+            {resultado.trocas.map((t) => <li key={t.dia + t.de}>{t.dia}: {t.para} no lugar de {t.de}, {t.motivo}.</li>)}
             {resultado.semSubstituto.map((s) => <li key={s.dia + s.nome} className="alerta">{s.dia}: {s.nome} ficou de fora, {s.motivo}. Não há substituto.</li>)}
           </ul>
           <button type="button" className="botao" onClick={() => setResultado(null)}>Entendi</button>

@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link, useNavigate } from 'react-router-dom';
 import { banco, PERFIL_ID } from '../../dados/banco';
-import { ErroTreino, fichasTreinaveis, iniciarTreino, itensDaFicha, proximaFicha, treinoAberto, treinosDaSemana, ultimaEvolucao } from '../../dados/treinos';
+import { ligarSemanaLeve, motivoSemanaLeve, recusarSemanaLeve } from '../../dados/semanaLeve';
+import { ErroTreino, finalizados, fichasTreinaveis, iniciarTreino, itensDaFicha, proximaFicha, treinoAberto, treinosDaSemana, ultimaEvolucao } from '../../dados/treinos';
 import { dataCurta, kg, UNIDADE } from '../../formato';
 import type { Id, Nota, Prontidao } from '../../tipos';
 import { Triagem, triagemEmDia } from './Triagem';
@@ -20,10 +21,10 @@ export function Hoje() {
   const dados = useLiveQuery(async () => {
     const [aberto, fichas, proxima, semana, evolucao, perfil] = await Promise.all([treinoAberto(), fichasTreinaveis(), proximaFicha(), treinosDaSemana(), ultimaEvolucao(), banco.perfil.get(PERFIL_ID)]);
     const listas = new Map(await Promise.all(fichas.map(async (f) => [f.id, await itensDaFicha(f.id)] as const)));
-    return { aberto, fichas, proxima, semana: semana.length, evolucao, meta: perfil?.diasPorSemana ?? 3, listas, triado: triagemEmDia(perfil) };
+    return { aberto, fichas, proxima, semana: semana.length, evolucao, meta: perfil?.diasPorSemana ?? 3, listas, triado: triagemEmDia(perfil), leve: motivoSemanaLeve(await finalizados(), perfil) };
   });
   if (!dados) return <main className="tela"><h1>Hoje</h1><p className="apagado">Carregando…</p></main>;
-  const { aberto, fichas, proxima, semana, evolucao, meta, listas, triado } = dados;
+  const { aberto, fichas, proxima, semana, evolucao, meta, listas, triado, leve } = dados;
   const ficha = fichas.find((f) => f.id === escolhida) ?? proxima;
 
   const iniciar = async (prontidao: Prontidao | null) => {
@@ -63,11 +64,15 @@ export function Hoje() {
           <Link className="botao principal largo" to={`/treino/${aberto.id}`}>Continuar treino</Link>
         </section>
       ) : ficha ? (
+        <>
+        {leve && <section className="do-dia"><h2>Que tal uma semana leve?</h2><p>{leve} Por 7 dias, você mantém a carga e faz cerca de metade das séries.</p>
+          <div className="dupla"><button className="botao" onClick={() => ligarSemanaLeve(true)}>Aceitar</button><button className="botao" onClick={() => recusarSemanaLeve()}>Agora não</button></div></section>}
         <section className="do-dia"><p className="apagado">Treino do dia</p><h2>{ficha.nome}</h2>
           {fichas.length > 1 && <div className="opcoes" role="group" aria-label="Escolher ficha">{fichas.map((f) => <button key={f.id} className="opcao" aria-pressed={f.id === ficha.id} onClick={() => setEscolhida(f.id)}>{f.nome}</button>)}</div>}
           <button className="botao principal largo" onClick={() => { setNotas({}); setPerguntando(true); window.scrollTo(0, 0); }}>Começar</button>
           <ul className="lista">{listas.get(ficha.id)?.map(({ item, exercicio }) => <li key={item.id} className="linha"><span>{exercicio.nome}</span><span className="numero apagado">{item.series} × {item.alvoMin === item.alvoMax ? item.alvoMin : `${item.alvoMin}-${item.alvoMax}`} {UNIDADE[exercicio.tipo]}</span></li>)}</ul>
         </section>
+        </>
       ) : (
         <section className="do-dia"><h2>Monte sua primeira ficha</h2><p className="apagado">A ficha diz quais exercícios fazer em cada treino.</p><Link className="botao principal largo" to="/fichas">Ir para Fichas</Link></section>
       )}

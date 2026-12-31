@@ -2,14 +2,12 @@ import { banco, alterar, ativos, excluir, novoRegistro, PERFIL_ID } from './banc
 import { diaLocal } from '../formato';
 import { nivelProntidao } from '../regras/prontidao';
 import { sugerir } from '../regras/progressao';
-import type { Exercicio, Ficha, FichaExercicio, Id, ItemTreino, Prontidao, Serie, SessaoExercicio, Sugestao, TipoRegistro, Treino } from '../tipos';
+import { semanaLeveAtiva } from './semanaLeve';
+import type { Exercicio, Ficha, FichaExercicio, Id, ItemTreino, Prontidao, Serie, SessaoExercicio, TipoRegistro, Treino } from '../tipos';
 
 export type DadosSerie = Pick<Serie, 'aquecimento' | 'cargaKg' | 'reps' | 'segundos' | 'metros' | 'rir'>;
-/**
- * O item guarda também a sugestão, calculada uma única vez, e o alvo original da ficha.
- * O alvo do item é o sugerido; recalcular a partir dele acumularia a faixa ampliada.
- */
-export interface ItemComSugestao extends ItemTreino { original?: { series: number; min: number; max: number }; sugestao?: Sugestao }
+/** O alvo do item é o sugerido; recalcular a partir dele, e não de `original`, acumularia a faixa ampliada. */
+export type ItemComSugestao = ItemTreino;
 /** Erro cuja mensagem pode ser mostrada ao usuário. */
 export class ErroTreino extends Error {}
 
@@ -41,7 +39,7 @@ export async function fichasTreinaveis(): Promise<Ficha[]> {
   const comItens = await Promise.all(fichas.map(async (f) => (await itensDaFicha(f.id)).length > 0));
   return fichas.filter((_, n) => comItens[n]);
 }
-async function finalizados(): Promise<Treino[]> {
+export async function finalizados(): Promise<Treino[]> {
   return ativos(await banco.treinos.toArray()).filter((t) => t.fim).sort((a, b) => b.inicio.localeCompare(a.inicio));
 }
 /** A ficha seguinte à do último treino concluído; depois da última, volta à primeira. */
@@ -73,6 +71,7 @@ export async function historicoDoExercicio(exercicioId: Id, antesDoTreino: Pick<
       tecnica: PIOR_TECNICA.find((x) => itens.some((i) => i.tecnica === x)) ?? null,
       dor: itens.some((i) => i.dor === true) ? true : itens.some((i) => i.dor === false) ? false : null,
       semanaLeve: t.semanaLeve, prontidaoBaixa: nivelProntidao(t.prontidao) === 'baixa',
+      faixaAmpliada: itens[0].sugestao?.faixaAmpliada ?? false,
       series: minhas.map(({ cargaKg, reps, segundos, metros, rir }) => ({ cargaKg, reps, segundos, metros, rir })),
     }];
   });
@@ -142,7 +141,7 @@ export async function iniciarTreino(fichaId: Id, prontidao: Prontidao | null): P
     const registro = novoRegistro();
     const treino: Treino = {
       ...registro, fichaId, nome: ficha.nome, inicio: registro.criadoEm, fim: null, prontidao, itens: [],
-      semanaLeve: (await banco.perfil.get(PERFIL_ID))?.semanaLeve ?? false, observacoes: '', descansoInicio: null, descansoSeg: null,
+      semanaLeve: semanaLeveAtiva(await banco.perfil.get(PERFIL_ID)), observacoes: '', descansoInicio: null, descansoSeg: null,
     };
     for (const [ordem, { item: f, exercicio }] of daFicha.entries()) {
       const { exercicioId, series, alvoMin, alvoMax, rirAlvo, descansoSeg } = f;
@@ -234,15 +233,15 @@ export const reordenar = (treinoId: Id, itemId: Id, direcao: -1 | 1): Promise<vo
 export const registrarFimDoExercicio = (treinoId: Id, itemId: Id, respostas: Partial<Pick<ItemTreino, 'tecnica' | 'dor'>>, encerrar = true): Promise<void> =>
   noTreino(treinoId, (t) => { Object.assign(achar(t, itemId), respostas, encerrar ? { situacao: 'concluido' } : {}); });
 
-/** Mesmo padrão, com equipamento disponível e sem forçar uma limitação; substitutos indicados primeiro. */
+/** Mesmo padrão ou substituto indicado, com equipamento disponível e sem forçar uma limitação; substitutos indicados primeiro. */
 export async function opcoesDeTroca(treino: Treino, itemId: Id): Promise<Exercicio[]> {
   const [atual, perfil] = await Promise.all([banco.exercicios.get(achar(treino, itemId).exercicioId), banco.perfil.get(PERFIL_ID)]);
   if (!atual) return [];
   const tem = new Set([...(perfil?.equipamentos ?? []), 'nenhum']), limites = new Set(perfil?.limitacoes ?? []);
   const jaNoTreino = new Set(treino.itens.filter((i) => i.situacao !== 'pulado').map((i) => i.exercicioId));
   const posicao = (e: Exercicio) => { const n = atual.substitutos.indexOf(e.id); return n < 0 ? Infinity : n; };
-  return ativos(await banco.exercicios.where('padrao').equals(atual.padrao).toArray())
-    .filter((e) => e.id !== atual.id && !jaNoTreino.has(e.id) && e.equipamentos.every((x) => tem.has(x)) && !e.exige.some((r) => limites.has(r)))
+  return ativos(await banco.exercicios.toArray())
+    .filter((e) => (e.padrao === atual.padrao || atual.substitutos.includes(e.id)) && e.id !== atual.id && !jaNoTreino.has(e.id) && e.equipamentos.every((x) => tem.has(x)) && !e.exige.some((r) => limites.has(r)))
     .sort((a, b) => (posicao(a) === posicao(b) ? a.nome.localeCompare(b.nome, 'pt-BR') : posicao(a) - posicao(b)));
 }
 const ALVO_PADRAO: Record<TipoRegistro, [number, number]> = { 'carga-reps': [8, 12], reps: [8, 12], tempo: [30, 45], 'carga-distancia': [20, 30] };

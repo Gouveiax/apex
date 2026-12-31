@@ -30,7 +30,8 @@ function reduzirCarga(carga: number, fracao: number, inc: number): number {
   if (inc <= 0) return limpo(Math.max(0, alvo));
   let v = Math.round(alvo / inc + EPS) * inc;
   if (v >= carga - EPS) v = (Math.ceil(carga / inc - EPS) - 1) * inc;
-  return limpo(Math.max(0, v));
+  // Nunca zera a carga: abaixo do menor passo, fica como está.
+  return v <= EPS ? carga : limpo(v);
 }
 
 /** Múltiplo do incremento acima da carga atual, o mais próximo de carga + incremento. */
@@ -43,6 +44,8 @@ function subirCarga(carga: number, inc: number): number {
 const diasDeCalendario = (de: string, ate: string) =>
   Math.round((Date.parse(diaLocal(ate)) - Date.parse(diaLocal(de))) / 86_400_000);
 
+const PAUSA_MINIMA = Math.min(...CONFIG.pausa.map((p) => p.dias));
+
 /**
  * Aplica as regras da seção 7 na ordem; a primeira que servir decide.
  *
@@ -50,8 +53,10 @@ const diasDeCalendario = (de: string, ate: string) =>
  * semana leve; se todas forem leves, da última com carga. Reduzir e subir partem da carga
  * da sessão contável que avaliam (contável = nem semana leve nem prontidão baixa).
  *
- * A faixa ampliada (aumento acima de 10%) é reconhecida pela sessão contável com alvo
- * igual ao da ficha + 2: quem grava o treino precisa guardar o alvo sugerido.
+ * Depois de uma pausa, só valem as sessões feitas desde a volta: as anteriores não servem
+ * mais para medir subida nem queda.
+ *
+ * A faixa ampliada (aumento acima de 10%) vem marcada na sessão, em `faixaAmpliada`.
  */
 export function sugerir(e: EntradaProgressao): Sugestao {
   const { exercicio, alvo, historico } = e;
@@ -62,7 +67,9 @@ export function sugerir(e: EntradaProgressao): Sugestao {
   /** Repetições em reserva só fazem sentido quando se contam repetições. */
   const usaRir = tipo === 'carga-reps' || tipo === 'reps';
 
-  const feitas = historico.filter((s) => s.series.length > 0);
+  const todas = historico.filter((s) => s.series.length > 0);
+  const volta = todas.findIndex((s, n) => n + 1 < todas.length && diasDeCalendario(todas[n + 1].data, s.data) >= PAUSA_MINIMA);
+  const feitas = volta < 0 ? todas : todas.slice(0, volta + 1);
   const contaveis = feitas.filter((s) => !s.semanaLeve && !s.prontidaoBaixa);
   const comPeso = feitas.filter((s) => cargas(s).length > 0);
   const referencia = feitas.find((s) => !s.semanaLeve) ?? feitas[0];
@@ -71,7 +78,7 @@ export function sugerir(e: EntradaProgressao): Sugestao {
   const ultimaContavel = contaveis[0];
   const ampliar = CONFIG.subir.ampliarFaixa;
   const faixaAmpliada =
-    !!ultimaContavel && ultimaContavel.alvoMin === alvo.min + ampliar && ultimaContavel.alvoMax === alvo.max + ampliar;
+    !!ultimaContavel?.faixaAmpliada && ultimaContavel.alvoMin === alvo.min + ampliar && ultimaContavel.alvoMax === alvo.max + ampliar;
   const faixa = faixaAmpliada ? { min: alvo.min + ampliar, max: alvo.max + ampliar } : { min: alvo.min, max: alvo.max };
 
   const piorDe = (s: SessaoExercicio | undefined): number | null => {
@@ -84,7 +91,7 @@ export function sugerir(e: EntradaProgressao): Sugestao {
   const naCarga = carga === null ? '' : ` em ${kg(carga)}`;
 
   const base = {
-    cargaKg: carga, series: alvo.series, alvoMin: faixa.min, alvoMax: faixa.max, valor: repetir, sugerirAlternativa: false,
+    cargaKg: carga, series: alvo.series, alvoMin: faixa.min, alvoMax: faixa.max, valor: repetir, sugerirAlternativa: false, faixaAmpliada,
   };
 
   // 1. Dor
@@ -102,11 +109,13 @@ export function sugerir(e: EntradaProgressao): Sugestao {
     const nova = carga === null ? null : reduzirCarga(carga, pausa.reducao, inc);
     const reduzido = pior === null ? alvo.min : Math.max(1, Math.min(alvo.min, Math.floor(pior * (1 - pausa.reducao))));
     return {
-      ...base, acao: 'volta-de-pausa', cargaKg: nova, alvoMin: alvo.min, alvoMax: alvo.max,
+      ...base, acao: 'volta-de-pausa', faixaAmpliada: false, cargaKg: nova, alvoMin: alvo.min, alvoMax: alvo.max,
       valor: usaCarga ? alvo.min : reduzido,
       motivo: nova === null
         ? `Você voltou após ${dias} dias, então retome com ${usaCarga ? alvo.min : reduzido} ${unidade}, sem forçar.`
-        : `Você voltou após ${dias} dias, então a carga cai cerca de ${pausa.reducao * 100}%: de ${kg(carga!)} para ${kg(nova)}.`,
+        : nova === carga
+          ? `Você voltou após ${dias} dias, então retome com ${kg(nova)}, sem forçar.`
+          : `Você voltou após ${dias} dias, então a carga cai de ${kg(carga!)} para ${kg(nova)}.`,
     };
   }
 
@@ -136,19 +145,17 @@ export function sugerir(e: EntradaProgressao): Sugestao {
   const duas = contaveis.slice(0, CONFIG.reduzir.sessoes);
   const falhou = (s: SessaoExercicio) => resultados(s, tipo).filter((v) => v < s.alvoMin).length >= CONFIG.reduzir.seriesAbaixo;
   if (duas.length === CONFIG.reduzir.sessoes && duas.every(falhou)) {
-    const [recente, anterior] = duas.map(cargaDaSessao);
-    const cargaSubiu = usaCarga && recente !== null && anterior !== null && recente > anterior;
-    if (!cargaSubiu) {
-      const atual = usaCarga ? recente ?? carga : null;
+      const atual = usaCarga ? cargaDaSessao(duas[0]) ?? carga : null;
       const nova = atual === null ? null : reduzirCarga(atual, CONFIG.reduzir.fracao, inc);
       const valor = usaCarga ? alvo.min : Math.max(1, Math.floor(piorDe(duas[0])! * (1 - CONFIG.reduzir.fracao)));
       return {
-        ...base, acao: 'reduzir', cargaKg: nova, alvoMin: alvo.min, alvoMax: alvo.max, valor, sugerirAlternativa: !usaCarga,
-        motivo: nova === null
+        ...base, acao: 'reduzir', faixaAmpliada: false, cargaKg: nova, alvoMin: alvo.min, alvoMax: alvo.max, valor, sugerirAlternativa: !usaCarga || nova === atual,
+        motivo: nova === atual && atual !== null
+          ? `Duas sessões seguidas abaixo do mínimo com ${kg(atual)}: use uma carga menor, se tiver, ou uma variação mais fácil.`
+          : nova === null
           ? `Duas sessões seguidas abaixo do mínimo: faça ${valor} ${unidade} ou escolha uma variação mais fácil.`
           : `Duas sessões seguidas abaixo do mínimo da faixa, então reduza de ${kg(atual!)} para ${kg(nova)}.`,
       };
-    }
   }
 
   // 7. Subir
@@ -167,24 +174,25 @@ export function sugerir(e: EntradaProgressao): Sugestao {
 
     if (falta === null) {
       const anterior = usaCarga ? cargaDaSessao(s) ?? carga : null;
-      const subiu = { ...base, acao: 'subir' as const, alvoMin: alvo.min, alvoMax: alvo.max, valor: alvo.min };
+      const subiu = { ...base, acao: 'subir' as const, faixaAmpliada: false, alvoMin: alvo.min, alvoMax: alvo.max, valor: alvo.min };
       if (anterior === null || inc <= 0) {
         return {
-          ...subiu, cargaKg: anterior, sugerirAlternativa: true,
+          // Quem seguir na mesma variação repete o topo, sem regredir.
+          ...subiu, cargaKg: anterior, sugerirAlternativa: true, valor: alvo.max,
           motivo: `Todas as séries chegaram a ${faixa.max} ${unidade}: passe para uma variação mais difícil.`,
         };
       }
       const nova = subirCarga(anterior, inc);
       const salto = nova - anterior > anterior * CONFIG.subir.aumentoMaximo + EPS;
-      if (salto && s.alvoMax <= alvo.max) {
+      if (salto && !faixaAmpliada) {
         const min = alvo.min + ampliar;
         const max = alvo.max + ampliar;
         return {
-          ...subiu, cargaKg: anterior, alvoMin: min, alvoMax: max, valor: limitar(piorDe(s)! + passo, min, max),
+          ...subiu, faixaAmpliada: true, cargaKg: anterior, alvoMin: min, alvoMax: max, valor: limitar(piorDe(s)! + passo, min, max),
           motivo: `Passar de ${kg(anterior)} para ${kg(nova)} é mais de ${CONFIG.subir.aumentoMaximo * 100}%, então mantenha a carga e busque de ${min} a ${max} ${unidade}.`,
         };
       }
-      return { ...subiu, cargaKg: nova, motivo: `Você chegou a ${s.alvoMax > alvo.max ? faixa.max : alvo.max} ${unidade} em todas as séries com folga, então suba de ${kg(anterior)} para ${kg(nova)}.` };
+      return { ...subiu, cargaKg: nova, motivo: `Você chegou a ${faixa.max} ${unidade} em todas as séries com folga, então suba de ${kg(anterior)} para ${kg(nova)}.` };
     }
   }
 

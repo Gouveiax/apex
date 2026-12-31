@@ -35,7 +35,7 @@ describe('fichas iniciais', () => {
     await preparar([], ['joelho'], [
       ex('supino-reto', { equipamentos: ['barra'], substitutos: ['flexao', 'flexao-inclinada'] }),
       ex('flexao-inclinada', { tipo: 'reps' }),
-      ex('leg-press', { exige: ['joelho'] }),
+      ex('leg-press', { exige: ['joelho'], padrao: 'panturrilha' }),
     ]);
     const r = await criarFichasIniciais();
     // flexao não está no Dia A, então é o primeiro substituto válido

@@ -23,3 +23,4 @@ button:disabled{opacity:.45;cursor:default}
 .nav{position:fixed;inset:auto 0 0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--fundo);border-top:1px solid var(--linha);padding-bottom:env(safe-area-inset-bottom);z-index:5}
 .nav a{min-height:60px;display:grid;place-items:center;text-decoration:none;color:var(--apagado);font-size:14px;border-top:3px solid transparent}
 .nav a.active{color:var(--texto);font-weight:700;border-color:var(--acao)}
+.falha{position:fixed;inset:0 0 auto;z-index:20;padding:calc(12px + env(safe-area-inset-top)) var(--e3) 12px;background:var(--superficie);border-bottom:3px solid var(--alerta);display:flex;align-items:center;gap:12px}

@@ -8,6 +8,7 @@ const DIAS: { nome: string; itens: Modelo[] }[] = [
   { nome: 'Dia C', itens: [['leg-press', 3, 10, 12, 120], ['flexao', 3, 8, 15, 120], ['remada-unilateral', 3, 8, 12, 90], ['caminhada-carga-um-lado', 3, 20, 20, 90], ['dead-bug', 2, 8, 12, 60]] },
 ];
 
+const NIVEIS: Perfil['experiencia'][] = ['iniciante', 'intermediario', 'avancado'];
 export interface Troca { dia: string; de: string; para: string; motivo: string }
 export interface SemSubstituto { dia: string; nome: string; motivo: string }
 export interface ResultadoFichas { criou: boolean; trocas: Troca[]; semSubstituto: SemSubstituto[] }
@@ -51,8 +52,11 @@ export function criarFichasIniciais(): Promise<ResultadoFichas> {
         const problema = impedimento(original, perfil);
         if (problema) {
           const motivo = problema === 'limitação' ? 'por causa de uma limitação do seu perfil' : 'por falta de equipamento';
-          const sub = original.substitutos.map((s) => porId.get(s))
-            .find((s): s is Exercicio => !!s && !impedimento(s, perfil) && !usados.has(s.id) && !originais.has(s.id));
+          const serve = (s: Exercicio | undefined): s is Exercicio => !!s && !impedimento(s, perfil) && !usados.has(s.id) && !originais.has(s.id);
+          const indicados = original.substitutos.map((s) => porId.get(s)).filter(serve);
+          const noNivel = (s: Exercicio) => NIVEIS.indexOf(s.nivel) <= NIVEIS.indexOf(perfil?.experiencia ?? 'iniciante');
+          // Primeiro o que cabe no nível da pessoa: indicado ou, na falta, do mesmo movimento.
+          const sub = indicados.find(noNivel) ?? [...porId.values()].find((s) => s.padrao === original.padrao && serve(s) && noNivel(s)) ?? indicados[0];
           if (!sub) { resultado.semSubstituto.push({ dia: dia.nome, nome: original.nome, motivo }); continue; }
           resultado.trocas.push({ dia: dia.nome, de: original.nome, para: sub.nome, motivo });
           escolhido = sub;

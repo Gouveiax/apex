@@ -35,7 +35,7 @@ export function Triagem({ aoConcluir, aoVoltar }: { aoConcluir: () => void; aoVo
   );
   return (
     <main className="tela">
-      <div><h1>Antes do primeiro treino</h1><p className="apagado">Sete perguntas sobre sua saúde. O app não faz diagnóstico.</p></div>
+      <div><h1>Sua saúde</h1><p className="apagado">Sete perguntas para responder antes de treinar. O app não faz diagnóstico.</p></div>
       {PERGUNTAS.map((p, n) => (
         <div key={p} role="group" aria-label={p}><p>{p}</p>
           <div className="dupla">{[false, true].map((v) => <button key={String(v)} className="opcao" aria-pressed={respostas[n] === v} onClick={() => setRespostas(respostas.map((r, i) => (i === n ? v : r)))}>{v ? 'Sim' : 'Não'}</button>)}</div>

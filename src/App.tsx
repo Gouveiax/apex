@@ -1,4 +1,5 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import Dexie from 'dexie';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { BrowserRouter, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { banco, PERFIL_ID } from './dados/banco';
@@ -21,6 +22,22 @@ function Navegacao() {
     </nav>
   );
 }
+/** Rede de segurança: nenhuma gravação falha em silêncio. */
+function FalhaAoSalvar() {
+  const [falhou, setFalhou] = useState(false);
+  useEffect(() => {
+    const ouvir = (e: PromiseRejectionEvent) => {
+      const r: unknown = e.reason;
+      if (r instanceof Dexie.DexieError || (r instanceof DOMException && !/service ?worker/i.test(r.message))) setFalhou(true);
+    };
+    window.addEventListener('unhandledrejection', ouvir);
+    return () => window.removeEventListener('unhandledrejection', ouvir);
+  }, []);
+  return falhou && (
+    <div className="falha" role="alert"><p>A última mudança não foi salva. Confira o espaço do aparelho, recarregue e tente de novo.</p>
+      <button className="botao" onClick={() => location.reload()}>Recarregar</button></div>
+  );
+}
 export function App() {
   const perfil = useLiveQuery(() => banco.perfil.get(PERFIL_ID));
   useEffect(() => { if (perfil) document.documentElement.dataset.tema = perfil.tema; }, [perfil]);
@@ -38,6 +55,7 @@ export function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <Navegacao />
+      <FalhaAoSalvar />
     </BrowserRouter>
   );
 }

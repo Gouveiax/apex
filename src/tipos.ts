@@ -37,6 +37,9 @@ export interface Perfil extends Registro {
   equipamentos: Equipamento[]; limitacoes: RegiaoLimitacao[]; observacoes: string;
   tema: 'escuro' | 'claro';
   semanaLeve: boolean;
+  /** Início da semana leve, que dura 7 dias. */
+  semanaLeveDesde?: string | null;
+  semanaLeveRecusadaEm?: string | null;
   /** Triagem de saúde; ausente até ser respondida. */
   triagem?: { data: string; algumSim: boolean };
 }
@@ -55,6 +58,8 @@ export interface ItemTreino {
   alvoMin: number; alvoMax: number; rirAlvo: number; descansoSeg: number;
   situacao: 'pendente' | 'concluido' | 'pulado';
   tecnica: 'boa' | 'regular' | 'ruim' | null; dor: boolean | null;
+  /** Alvo original da ficha e sugestão, calculada uma única vez ao iniciar. */
+  original?: { series: number; min: number; max: number }; sugestao?: Sugestao;
 }
 export interface Treino extends Registro {
   fichaId: Id | null; nome: string; inicio: string; fim: string | null;
@@ -76,6 +81,8 @@ export interface SessaoExercicio {
   data: string; alvoMin: number; alvoMax: number; rirAlvo: number;
   tecnica: 'boa' | 'regular' | 'ruim' | null; dor: boolean | null;
   semanaLeve: boolean; prontidaoBaixa: boolean;
+  /** O alvo desta sessão era a faixa ampliada em 2. */
+  faixaAmpliada: boolean;
   series: Pick<Serie, 'cargaKg' | 'reps' | 'segundos' | 'metros' | 'rir'>[];
 }
 export interface EntradaProgressao {
@@ -91,4 +98,5 @@ export interface Sugestao {
   valor: number;
   motivo: string;
   sugerirAlternativa: boolean;
+  faixaAmpliada: boolean;
 }

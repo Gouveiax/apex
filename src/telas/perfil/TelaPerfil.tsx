@@ -3,6 +3,8 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { alterar, banco, PERFIL_ID } from '../../dados/banco';
 import { baixarCopia, lerCopia, restaurarCopia } from '../../dados/copia';
 import { dataCurta, EQUIPAMENTOS, REGIOES } from '../../formato';
+import { ligarSemanaLeve, semanaLeveAtiva } from '../../dados/semanaLeve';
+import { Triagem } from '../hoje/Triagem';
 import type { Equipamento, Perfil, RegiaoLimitacao } from '../../tipos';
 import './perfil.css';
 
@@ -32,8 +34,12 @@ const inteiro = (t: string, min: number, max: number) => (/^\d+$/.test(t.trim())
 export function TelaPerfil() {
   const perfil = useLiveQuery(async () => (await banco.perfil.get(PERFIL_ID)) ?? null);
   const [copia, setCopia] = useState('');
+  const [triando, setTriando] = useState(false);
   if (perfil === undefined) return <main className="tela"><p className="apagado">Carregando…</p></main>;
   if (!perfil) return <main className="tela"><h1>Perfil</h1><p className="alerta">Perfil não encontrado. Feche e abra o app.</p></main>;
+  const fecharTriagem = () => { setTriando(false); window.scrollTo(0, 0); };
+  if (triando) return <Triagem aoConcluir={fecharTriagem} aoVoltar={fecharTriagem} />;
+  const leve = semanaLeveAtiva(perfil);
   const hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
 
   async function baixar() {
@@ -44,7 +50,7 @@ export function TelaPerfil() {
     if (!arquivo) return;
     try {
       const c = lerCopia(await arquivo.text());
-      if (!confirm(`Trocar tudo o que está neste aparelho pela cópia de ${dataCurta(c.geradoEm)}, com ${c.treinos} treinos? Não dá para desfazer.`)) return;
+      if (!confirm(`Trocar tudo o que está neste aparelho pela cópia de ${dataCurta(c.geradoEm)}, com ${c.treinos} ${c.treinos === 1 ? 'treino' : 'treinos'}? Não dá para desfazer.`)) return;
       await restaurarCopia(c.tabelas);
       location.reload();
     } catch (e) { setCopia(e instanceof Error && e.message.startsWith('Este arquivo') ? e.message : 'Não foi possível restaurar. Seus dados não mudaram.'); }
@@ -81,6 +87,10 @@ export function TelaPerfil() {
             <button type="button" key={k} className="opcao" aria-pressed={perfil.limitacoes.includes(k)} onClick={() => alternar('limitacoes', k)}>{REGIOES[k]}</button>))}
         </div>
       </section>
+      <section className="pf-secao"><h2>Triagem de saúde</h2>
+        <p className="apagado pequeno">{perfil.triagem ? `Respondida em ${new Date(perfil.triagem.data).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })}. Refaça se sua saúde mudar.` : 'Ainda não respondida.'}</p>
+        <button type="button" className="botao" onClick={() => { setTriando(true); window.scrollTo(0, 0); }}>{perfil.triagem ? 'Refazer triagem' : 'Responder agora'}</button>
+      </section>
       <section className="pf-secao"><h2 id="pf-tema">Tema</h2>
         <div className="opcoes" role="group" aria-labelledby="pf-tema">
           {(['escuro', 'claro'] as const).map((t) => (
@@ -88,9 +98,9 @@ export function TelaPerfil() {
         </div>
       </section>
       <section className="pf-secao"><h2>Semana leve</h2>
-        <p className="apagado pequeno">Para descansar o corpo: mesma carga, com cerca de metade das séries.</p>
-        <button type="button" className="opcao" aria-pressed={perfil.semanaLeve} onClick={() => salvar({ semanaLeve: !perfil.semanaLeve })}>
-          {perfil.semanaLeve ? 'Semana leve ligada' : 'Semana leve desligada'}</button>
+        <p className="apagado pequeno">Para descansar o corpo: mesma carga, com cerca de metade das séries. Termina sozinha em 7 dias.</p>
+        <button type="button" className="opcao" aria-pressed={leve} onClick={() => ligarSemanaLeve(!leve)}>
+          {leve ? 'Semana leve ligada' : 'Semana leve desligada'}</button>
       </section>
       <section className="pf-secao"><h2>Seus dados</h2>
         <p>Os dados ficam só neste aparelho. Apagar os dados do navegador apaga o histórico.</p>

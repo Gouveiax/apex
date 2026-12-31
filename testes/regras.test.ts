@@ -9,7 +9,7 @@ const serie = (p: Partial<S> = {}): S => ({ cargaKg: 40, reps: 10, segundos: nul
 const vezes = (n: number, p: Partial<S> = {}) => Array.from({ length: n }, () => serie(p));
 const sessao = (p: Partial<SessaoExercicio> = {}): SessaoExercicio => ({
   data: '2026-03-28T12:00:00Z', alvoMin: 8, alvoMax: 12, rirAlvo: 2, tecnica: 'boa', dor: false,
-  semanaLeve: false, prontidaoBaixa: false, series: vezes(3), ...p,
+  semanaLeve: false, prontidaoBaixa: false, faixaAmpliada: false, series: vezes(3), ...p,
 });
 const top = (p: Partial<S> = {}, s: Partial<SessaoExercicio> = {}) => sessao({ series: vezes(3, { reps: 12, ...p }), ...s });
 const ruim = (p: Partial<S> = {}, s: Partial<SessaoExercicio> = {}) => sessao({ series: vezes(3, { reps: 6, ...p }), ...s });
@@ -51,7 +51,21 @@ describe('volta de pausa', () => {
   });
   it('arredondamento não anula a redução', () => {
     expect(rodar([sessao({ data: haDias(14), series: vezes(3, { cargaKg: 20 }) })], {}, 'carga-reps', 5).cargaKg).toBe(15);
-    expect(rodar([sessao({ data: haDias(14), series: vezes(3, { cargaKg: 2 }) })], {}, 'carga-reps', 5).cargaKg).toBe(0);
+    expect(rodar([sessao({ data: haDias(14), series: vezes(3, { cargaKg: 2 }) })], {}, 'carga-reps', 5).cargaKg).toBe(2);
+  });
+});
+
+describe('achados da revisão', () => {
+  const antes = top({ cargaKg: 100, rir: 3 }, { data: haDias(33) });
+  it.each([['prontidaoBaixa'], ['semanaLeve']])('depois da volta com %s, não retoma a carga de antes da pausa', (campo) => {
+    const volta = top({ cargaKg: 80 }, { data: haDias(3), [campo]: true });
+    expect(rodar([volta, antes], {}, 'carga-reps', 5)).toMatchObject({ acao: 'manter', cargaKg: 80 });
+  });
+  it('queda de antes da pausa não conta para reduzir', () => {
+    expect(rodar([ruim({}, { data: haDias(3) }), ruim({}, { data: haDias(33) })]).acao).toBe('manter');
+  });
+  it('faixa editada na ficha não é confundida com faixa ampliada', () => {
+    expect(rodar([sessao({ alvoMin: 10, alvoMax: 14 })])).toMatchObject({ alvoMin: 8, alvoMax: 12, faixaAmpliada: false });
   });
 });
 
@@ -102,11 +116,11 @@ describe('reduzir', () => {
   it('arredondamento não anula', () => {
     expect(rodar([ruim(), ruim()]).cargaKg).toBe(37.5);
   });
-  it('uma sessão só, uma série só ou carga maior não reduzem', () => {
+  it('uma sessão só, ou uma série só não reduzem', () => {
     const uma = sessao({ series: [serie({ reps: 6 }), serie(), serie()] });
     expect(rodar([ruim()]).acao).toBe('manter');
     expect(rodar([uma, ruim()]).acao).toBe('manter');
-    expect(rodar([ruim({ cargaKg: 45 }), ruim()]).acao).toBe('manter');
+    expect(rodar([ruim({ cargaKg: 45 }), ruim()])).toMatchObject({ acao: 'reduzir', cargaKg: 42.5 });
   });
   it('pula semana leve e prontidão baixa', () => {
     expect(rodar([ruim(), ruim({}, { semanaLeve: true }), ruim({}, { prontidaoBaixa: true }), ruim()]).acao).toBe('reduzir');
@@ -130,7 +144,7 @@ describe('subir', () => {
     expect(rodar([top({ cargaKg: 25 })]).cargaKg).toBe(27.5);
     const r = rodar([top({ cargaKg: 10 })]);
     expect(r).toMatchObject({ acao: 'subir', cargaKg: 10, alvoMin: 10, alvoMax: 14, valor: 13 });
-    const ampliada = { alvoMin: 10, alvoMax: 14 };
+    const ampliada = { alvoMin: 10, alvoMax: 14, faixaAmpliada: true };
     expect(rodar([top({ cargaKg: 10, reps: 14 }, ampliada)])).toMatchObject({ cargaKg: 12.5, alvoMax: 12, valor: 8 });
     expect(rodar([top({ cargaKg: 10, reps: 12 }, ampliada)])).toMatchObject({ acao: 'manter', cargaKg: 10, alvoMin: 10, alvoMax: 14, valor: 13 });
   });
@@ -163,7 +177,7 @@ describe('manter e tipos de registro', () => {
     const semRir = sessao({ alvoMin: 20, alvoMax: 40, series: vezes(3, { cargaKg: null, reps: null, segundos: 40, rir: null }) });
     expect(rodar([semRir], { alvo }, 'tempo', 0).acao).toBe('subir');
     const r = rodar([tempo(40)], { alvo }, 'tempo', 0);
-    expect(r).toMatchObject({ acao: 'subir', sugerirAlternativa: true, cargaKg: null });
+    expect(r).toMatchObject({ acao: 'subir', sugerirAlternativa: true, cargaKg: null, valor: 40 });
     expect(r.motivo).toContain('variação mais difícil');
   });
   it('reps sem carga', () => {

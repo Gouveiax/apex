@@ -62,8 +62,10 @@ export function FormExercicio() {
       respiracao: t('respiracao'), amplitude: t('amplitude'), ajuste: t('ajuste'), erros: linhas(t('erros')),
       cuidados: t('cuidados'), exige, substitutos, incrementoKg, personalizado: true,
     };
-    await banco.exercicios.add(exercicio);
-    navegar(`/exercicios/${exercicio.id}`, { replace: true });
+    try {
+      await banco.exercicios.add(exercicio);
+      navegar(`/exercicios/${exercicio.id}`, { replace: true });
+    } finally { salvando.current = false; }
   }
   const Erro = ({ campo }: { campo: string }) => erros[campo] ? <p className="alerta pequeno" role="alert">{erros[campo]}</p> : null;
   return (

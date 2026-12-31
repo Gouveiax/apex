@@ -121,11 +121,13 @@ Os números abaixo são pontos de partida e ficam em um único arquivo de config
 7. **Subir:** todas as séries válidas chegaram ao topo da faixa, RIR informado e médio igual ou maior que o alvo, técnica boa e sem dor. Em exercícios por tempo ou distância, o RIR não se aplica e não é pedido.
 8. **Manter:** qualquer outro caso, buscando mais uma repetição.
 
+**Depois de uma pausa:** só contam as sessões feitas desde a volta.
+
 **Incrementos padrão:** 2,5 kg para membros superiores, 5 kg para agachamento e terra, menor carga disponível para isolados. Se o aumento passar de 10% da carga atual, primeiro ampliar a faixa em 2 repetições. Arredondar para a carga que existe no equipamento.
 
 **Exercícios sem carga ou por tempo:** progredir repetições ou segundos até o topo da faixa e depois sugerir uma variação mais difícil.
 
-**Semana leve:** sugerir após 5 semanas seguidas de treino, ou quando três ou mais exercícios caírem na regra 6 na mesma semana. O usuário aceita ou recusa.
+**Semana leve:** sugerir após 5 semanas seguidas de treino, ou quando três ou mais exercícios caírem na regra 6 na mesma semana. O usuário aceita ou recusa, e ela termina sozinha em 7 dias.
 
 **Repetição máxima estimada:** fórmula de Epley, `carga x (1 + repetições / 30)`, só para séries de 1 a 10 repetições. Mostrar sempre como estimativa.
 
