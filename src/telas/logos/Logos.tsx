@@ -1,9 +1,10 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { guardados, guardarVersiculo, versiculoDoDia } from '../../dados/logos';
 import { GRAVURAS } from '../../dados/versiculos';
 import type { Id } from '../../tipos';
-import { Aplicacao, Passagem } from './Leitura';
+import { Leitura } from './Leitura';
 
 export function Logos() {
   const dados = useLiveQuery(async () => ({ dia: await versiculoDoDia(), lista: await guardados() }));
@@ -22,8 +23,9 @@ export function Logos() {
     <main className="lg-pagina">
       <header><strong>Logos</strong>{d.id === dia.id ? <span className="pequeno">{new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: 'numeric', month: 'long' })}</span>
         : <button className="botao simples" onClick={() => abrir(null)}>Ver o de hoje</button>}</header>
-      <Passagem d={d} /><Aplicacao d={d} />
+      <Leitura d={d} />
       <div className="lg-acoes">
+        <Link className="botao principal" to="/">Ir para o início</Link>
         <div className="dupla"><button className="botao" aria-pressed={d.guardado} onClick={() => guardarVersiculo(d.id, !d.guardado)}>{d.guardado ? 'Guardado' : 'Guardar'}</button>
           <button className="botao" onClick={compartilhar}>Compartilhar</button></div>
         {aviso && <p role="status" className="pequeno">{aviso}</p>}

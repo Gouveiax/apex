@@ -47,11 +47,13 @@ it('guarda e solta, sempre com o texto da tradução fixa', async () => {
 it('devocionais completos, sem repetição, sem sobra de nota da tradução e com gravura', () => {
   const arquivos = Object.keys(import.meta.glob('../public/gravuras/*')).map((a) => a.split('/').pop()!);
   expect(VERSICULOS).toHaveLength(70);
-  for (const campo of ['id', 'titulo', 'treino', 'oracao'] as const) expect(new Set(VERSICULOS.map((d) => d[campo])).size, campo).toBe(70);
+  for (const campo of ['id', 'titulo', 'silencio', 'reflexao', 'oracao'] as const) expect(new Set(VERSICULOS.map((d) => d[campo])).size, campo).toBe(70);
   for (const d of VERSICULOS) {
     expect(d.referencia).toMatch(/\d+:\d+(-\d+)?$/);
-    for (const t of [d.texto, d.contexto, d.sentido, d.treino, d.oracao]) expect(t, d.id).toMatch(/^[A-ZÀ-Ú“].*[.!?”]$/);
+    for (const t of [d.texto, d.contexto, d.sentido, d.reflexao, d.silencio, d.oracao]) expect(t, d.id).toMatch(/^[A-ZÀ-Ú“].*[.!?”]$/);
     expect(d.texto).not.toMatch(/\\|  |\b(TR|RP|Lit|lit)\b/);
+    // O devocional é descanso com Deus: não fala de treino.
+    expect([d.titulo, d.contexto, d.sentido, d.reflexao, d.silencio, d.oracao].join(' '), d.id).not.toMatch(/\b(treino|treinar|série|séries|carga|academia|exercício|músculo)\b/i);
     expect(d.oracao).toMatch(/Amém\.$/);
     expect(GRAVURAS[d.gravura], d.gravura).toBeTruthy(); expect(arquivos).toContain(`${d.gravura}.webp`);
   }

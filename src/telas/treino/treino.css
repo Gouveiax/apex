@@ -20,7 +20,7 @@
 .ajuste input{width:100%;height:56px;padding:0;border:0;border-radius:4px;background:transparent;text-align:center;font:800 50px/1 var(--titulo);letter-spacing:-.02em;font-variant-numeric:lining-nums}
 .ajuste input::placeholder{color:var(--apagado)}
 .ajuste label{font-size:14px;line-height:1.2;color:var(--apagado)}
-.cronometro{font:800 62px/70px var(--titulo);letter-spacing:.02em;font-variant-numeric:lining-nums tabular-nums;text-align:center}
+.cronometro{font:800 62px/70px var(--titulo);letter-spacing:.02em;font-variant-numeric:lining-nums;text-align:center}
 .reserva{display:grid;gap:var(--e1)}
 .reserva>div{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--e2)}
 .reserva .opcao{padding:0;min-height:var(--toque);font-size:19px}
@@ -33,7 +33,7 @@
 .acoes .campo{grid-column:1/-1}
 .descanso{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:var(--e2)}
 .descanso>div{display:flex;align-items:baseline;gap:var(--e2);flex-wrap:wrap;line-height:1}
-.descanso strong{font:800 28px/1 var(--titulo);letter-spacing:.03em;font-variant-numeric:lining-nums tabular-nums}
+.descanso strong{font:800 28px/1 var(--titulo);letter-spacing:.03em;font-variant-numeric:lining-nums}
 .folha{width:100%;max-width:640px;max-height:88dvh;margin:auto auto 0;padding:var(--e3) var(--e3) calc(var(--e3) + env(safe-area-inset-bottom));border:0;border-radius:18px 18px 0 0;background:var(--alto);color:var(--texto);overflow-y:auto}
 .folha[open]{display:grid;gap:var(--e3)}
 .folha::backdrop{background:rgb(0 0 0/.7)}
@@ -55,3 +55,4 @@
 .anilhas .barra{height:46px;display:flex;align-items:center;gap:2px}.anilhas i{display:block;border-radius:2px}
 .eixo{flex:1;height:7px}.ponta{width:16px;height:9px}.eixo,.ponta{background:#9aa3a0}.trava{width:5px;height:18px;background:#9aa3a0}.disco{background:var(--feito)}
 @media (max-height:700px){.anilhas .barra{display:none}.anilhas{grid-template-columns:1fr}.anilhas br{display:none}.anilhas .apagado{margin-right:6px}.ajuste>button{height:56px}.ajuste input{height:48px;font-size:42px}}
+.trilha strong,.trilha b,.anilhas strong,.reserva .opcao,.serie-atual strong,.linha-resumo strong,.modo-treino>header strong{font-family:var(--titulo);font-variant-numeric:lining-nums}

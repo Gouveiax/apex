@@ -4,12 +4,10 @@ import { Link, useNavigate } from 'react-router-dom';
 import { banco, PERFIL_ID } from '../../dados/banco';
 import { ligarSemanaLeve, motivoSemanaLeve, recusarSemanaLeve } from '../../dados/semanaLeve';
 import { ErroTreino, finalizados, fichasTreinaveis, iniciarTreino, itensDaFicha, proximaFicha, treinoAberto, treinosDaSemana, ultimaEvolucao } from '../../dados/treinos';
-import { versiculoDoDia } from '../../dados/logos';
 import { dataCurta, diaLocal, kg, UNIDADE } from '../../formato';
 import type { Id, Nota, Prontidao } from '../../tipos';
 import { BoasVindas } from './BoasVindas';
 import { Cuidados } from './Cuidados';
-import { AntesDoTreino } from '../logos/AntesDoTreino';
 import { Triagem, triagemEmDia } from './Triagem';
 import './hoje.css';
 
@@ -29,18 +27,16 @@ export function Hoje() {
   const navegar = useNavigate();
   const [escolhida, setEscolhida] = useState<Id | null>(null);
   const [perguntando, setPerguntando] = useState(false);
-  /** Resposta de prontidão já dada; enquanto existe, o devocional está na tela. */
-  const [leitura, setLeitura] = useState<{ prontidao: Prontidao | null } | null>(null);
   const [notas, setNotas] = useState<Partial<Prontidao>>({});
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState('');
   const dados = useLiveQuery(async () => {
-    const [aberto, fichas, proxima, semana, evolucao, perfil, verso] = await Promise.all([treinoAberto(), fichasTreinaveis(), proximaFicha(), treinosDaSemana(), ultimaEvolucao(), banco.perfil.get(PERFIL_ID), versiculoDoDia()]);
+    const [aberto, fichas, proxima, semana, evolucao, perfil] = await Promise.all([treinoAberto(), fichasTreinaveis(), proximaFicha(), treinosDaSemana(), ultimaEvolucao(), banco.perfil.get(PERFIL_ID)]);
     const listas = new Map(await Promise.all(fichas.map(async (f) => [f.id, await itensDaFicha(f.id)] as const)));
-    return { aberto, fichas, proxima, semana, evolucao, verso, nome: perfil?.nome, meta: perfil?.diasPorSemana ?? 3, listas, triado: triagemEmDia(perfil), leve: motivoSemanaLeve(await finalizados(), perfil) };
+    return { aberto, fichas, proxima, semana, evolucao, nome: perfil?.nome, meta: perfil?.diasPorSemana ?? 3, listas, triado: triagemEmDia(perfil), leve: motivoSemanaLeve(await finalizados(), perfil) };
   });
   if (!dados) return <main className="tela"><p className="apagado">Carregando…</p></main>;
-  const { aberto, fichas, proxima, semana, evolucao, verso, nome, meta, listas, triado, leve } = dados;
+  const { aberto, fichas, proxima, semana, evolucao, nome, meta, listas, triado, leve } = dados;
   if (nome === undefined) return <BoasVindas />;
   const ficha = fichas.find((f) => f.id === escolhida) ?? proxima;
 
@@ -53,11 +49,9 @@ export function Hoje() {
       setOcupado(false);
     }
   };
-  const ler = (prontidao: Prontidao | null) => { setLeitura({ prontidao }); window.scrollTo(0, 0); };
   const aviso = erro && <p className="alerta" role="alert">{erro}</p>;
 
   if (perguntando && !triado && !aberto) return <Triagem aoConcluir={() => window.scrollTo(0, 0)} aoVoltar={() => { setPerguntando(false); window.scrollTo(0, 0); }} />;
-  if (leitura && ficha && !aberto) return <AntesDoTreino devocional={verso} ocupado={ocupado} erro={erro} aoComecar={() => iniciar(leitura.prontidao)} aoVoltar={() => { setLeitura(null); setErro(''); window.scrollTo(0, 0); }} />;
   if (perguntando && ficha && !aberto) {
     const { sono, disposicao, descanso } = notas;
     return (
@@ -70,8 +64,8 @@ export function Hoje() {
         ))}
         <Cuidados fichaId={ficha.id} />
         {aviso}
-        <button className="botao principal largo" disabled={ocupado || !sono || !disposicao || !descanso} onClick={() => sono && disposicao && descanso && ler({ sono, disposicao, descanso })}>Continuar</button>
-        <div className="dupla"><button className="botao" onClick={() => setPerguntando(false)}>Voltar</button><button className="botao" disabled={ocupado} onClick={() => ler(null)}>Pular</button></div>
+        <button className="botao principal largo" disabled={ocupado || !sono || !disposicao || !descanso} onClick={() => sono && disposicao && descanso && iniciar({ sono, disposicao, descanso })}>Começar treino</button>
+        <div className="dupla"><button className="botao" onClick={() => setPerguntando(false)}>Voltar</button><button className="botao" disabled={ocupado} onClick={() => iniciar(null)}>Pular</button></div>
       </main>
     );
   }
@@ -107,7 +101,6 @@ export function Hoje() {
             const treinou = semana.some((t) => diaDaSemana(t.inicio) === n), hoje = diaDaSemana(new Date().toISOString()) === n;
             return <li key={n} className={`${treinou ? 'feito' : ''} ${hoje ? 'hoje' : ''}`} aria-label={`${DIAS[n]}${treinou ? ', treinou' : ''}`}>{d}</li>;
           })}</ol></section>
-        <Link className="painel hoje-logos" to="/logos"><span className="apagado pequeno">Devocional de hoje</span><strong>{verso.titulo}</strong><span className="bronze pequeno">{verso.referencia}</span></Link>
         {evolucao && <section className="painel"><h2 className="apagado">Última evolução, {dataCurta(evolucao.data)}</h2><p>{evolucao.nome}</p><p className="bronze grandao">{kg(evolucao.de)} para {kg(evolucao.para)}</p></section>}
         {!aberto && ficha && <>
           {leve && <section className="painel cuidado"><h2>Que tal uma semana leve?</h2><p className="pequeno">{leve} Por 7 dias, você mantém a carga e faz cerca de metade das séries.</p>

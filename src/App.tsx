@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Dexie from 'dexie';
 import { registerSW } from 'virtual:pwa-register';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { BrowserRouter, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { banco, PERFIL_ID } from './dados/banco';
+import { treinoAberto } from './dados/treinos';
+import { diaLocal } from './formato';
 import { Hoje } from './telas/hoje/Hoje';
 import { ModoTreino } from './telas/treino/ModoTreino';
 import { Fichas } from './telas/fichas/Fichas';
@@ -33,6 +35,27 @@ function Navegacao() {
       {ABAS.map(([para, nome, d]) => <NavLink key={para} to={para} end={para === '/'}><svg viewBox="0 0 22 22" aria-hidden="true"><path d={d} /></svg>{nome}</NavLink>)}
     </nav>
   );
+}
+const VISTO = 'apex-logos-visto';
+/** A primeira tela do dia é o Logos. Depois disso, ou com treino aberto, o app abre onde a pessoa pediu. */
+function Abertura() {
+  const navegar = useNavigate(), { pathname } = useLocation(), aqui = useRef(pathname);
+  aqui.current = pathname;
+  useEffect(() => {
+    const abrir = async () => {
+      if (document.visibilityState !== 'visible' || (aqui.current !== '/' && aqui.current !== '/logos')) return;
+      const hoje = diaLocal(new Date().toISOString());
+      try { if (localStorage.getItem(VISTO) === hoje) return; } catch { return; }
+      const [perfil, aberto] = await Promise.all([banco.perfil.get(PERFIL_ID), treinoAberto()]);
+      if (perfil?.nome === undefined || aberto) return;
+      try { localStorage.setItem(VISTO, hoje); } catch { return; }
+      navegar('/logos', { replace: true });
+    };
+    void abrir();
+    document.addEventListener('visibilitychange', abrir);
+    return () => document.removeEventListener('visibilitychange', abrir);
+  }, [navegar]);
+  return null;
 }
 /** Avisa quando há versão nova; nunca troca sozinho, para não interromper uma série. */
 function VersaoNova() {
@@ -88,7 +111,7 @@ export function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <Navegacao />
-      <VersaoNova />
+      <Abertura /><VersaoNova />
       <FalhaAoSalvar />
     </BrowserRouter>
   );

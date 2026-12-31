@@ -1,18 +1,15 @@
-.lg-pagina,.lg-antes{max-width:640px;margin:0 auto;padding-bottom:calc(104px + env(safe-area-inset-bottom))}
-.lg-pagina>header,.lg-antes>header{display:flex;justify-content:space-between;align-items:center;min-height:64px;padding:calc(8px + env(safe-area-inset-top)) 18px 8px}
-.lg-pagina>header strong,.lg-antes>header strong{font:800 20px/1.2 var(--titulo)}
+.lg-pagina{max-width:640px;margin:0 auto;padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+.lg-pagina>header{display:flex;justify-content:space-between;align-items:center;min-height:64px;padding:calc(8px + env(safe-area-inset-top)) 18px 8px}
+.lg-pagina>header strong{font:800 20px/1.2 var(--titulo)}
 .lg-gravura{margin:0;background:var(--baixo)}.lg-gravura img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
 .lg-texto{padding:20px 18px 0;display:grid;gap:14px;font-size:17px}
 .lg-texto h1{font-size:clamp(28px,8.4vw,36px)}
 .lg-texto blockquote{margin:0;display:grid;gap:8px}.lg-texto blockquote p{font:430 20px/1.42 var(--titulo)}
 .lg-texto cite{font-style:normal;font-size:14px;font-weight:700;color:var(--bronze)}
-.lg-aplicacao{padding-top:20px;display:grid;gap:24px;font-size:18px}.lg-aplicacao>p,.lg-oracao{padding:0 18px}
-.lg-aplicacao h2{font-size:15px;margin-bottom:6px}
-.lg-treino{background:var(--ouro);color:var(--tinta);padding:20px 18px;font-weight:600}
-.lg-oracao h2{color:var(--bronze)}.lg-oracao p{font:430 20px/1.42 var(--titulo)}
-.lg-acoes{padding:28px 18px 0;display:grid;gap:20px}
+.lg-reflexao{padding:28px 18px 0;display:grid;gap:14px;font-size:18px;line-height:1.6}
+.lg-silencio,.lg-oracao{padding:0 18px;margin-top:36px;display:grid;gap:8px}
+.lg-silencio h2,.lg-oracao h2{font-size:15px;color:var(--bronze)}
+.lg-silencio p,.lg-oracao p{font:430 20px/1.5 var(--titulo)}
+.lg-acoes{padding:40px 18px 0;display:grid;gap:20px}
 .lg-guardado{display:flex;align-items:center;justify-content:space-between;gap:12px}.lg-guardado>button:first-child{flex:1;min-width:0;min-height:64px;padding:10px 0;border:0;background:none;text-align:left;display:grid;gap:2px}
 .lg-guardado strong{font-family:var(--titulo);font-size:17px;line-height:1.25}
-.lg-rodape{position:fixed;inset:auto 0 0;z-index:6;padding:12px max(18px,calc(50% - 302px)) calc(14px + env(safe-area-inset-bottom));background:var(--fundo);border-top:1px solid var(--linha);display:grid;grid-template-columns:auto 1fr;gap:var(--e2)}
-.lg-rodape .botao{min-height:60px}.lg-rodape .alerta{grid-column:1/-1}
-.lg-antes{min-height:100dvh}
