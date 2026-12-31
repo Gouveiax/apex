@@ -48,6 +48,7 @@ export function ColarTreino() {
       navegar(ids.length === 1 ? `/fichas/${ids[0]}` : '/fichas', { replace: true });
     } catch (e) { console.error(e); setErro('Não foi possível salvar. Nada foi criado; tente de novo.'); } finally { salvando.current = false; }
   };
+  const mostrarFalta = () => { const c = document.querySelector<HTMLSelectElement>('select[aria-invalid=true]'); c?.scrollIntoView({ block: 'center' }); c?.focus({ preventScroll: true }); };
   return (
     <main className="tela">
       <Link className="botao fi-voltar" to="/fichas">Voltar</Link>
@@ -70,8 +71,7 @@ export function ColarTreino() {
       ))}
       {erro && <p className="alerta" role="alert">{erro}</p>}
       {itens.length > 0 && <div className="fi-salvar">
-        {faltam > 0 && <p className="pequeno">Escolha o músculo de {faltam === 1 ? '1 exercício novo' : `${faltam} exercícios novos`}.</p>}
-        <button type="button" className="botao principal largo" disabled={faltam > 0} onClick={salvar}>{fichas.length === 1 ? 'Salvar ficha' : `Salvar ${fichas.length} fichas`}</button></div>}
+        <button type="button" className="botao principal largo" onClick={faltam ? mostrarFalta : salvar}>{faltam ? (faltam === 1 ? 'Falta 1 músculo: mostrar' : `Faltam ${faltam} músculos: mostrar`) : fichas.length === 1 ? 'Salvar ficha' : `Salvar ${fichas.length} fichas`}</button></div>}
     </main>
   );
 }

@@ -11,7 +11,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'prompt',
-      injectRegister: 'auto',
+      injectRegister: false,
       includeAssets: ['icone.svg'],
       manifest: {
         name: 'APEX', short_name: 'APEX', lang: 'pt-BR',

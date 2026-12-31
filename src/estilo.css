@@ -40,3 +40,4 @@ button:disabled{opacity:.45;cursor:default}
 .marca{font-size:27px;line-height:1;font-weight:800;font-stretch:125%;letter-spacing:.28em}
 .lema{font-size:11px;line-height:1.4;font-weight:600;letter-spacing:.12em;color:var(--bronze)}
 @media (prefers-reduced-motion:reduce){.botao:active,.opcao:active,.ajuste>button:active{transform:none}}
+.falha.nova{border-color:var(--bronze);justify-content:space-between}

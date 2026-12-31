@@ -16,3 +16,4 @@
 .fi-lida{padding:14px 0;display:grid;gap:10px}.fi-lida>p:first-child{display:flex;justify-content:space-between;gap:12px;font-size:17px}.fi-lida .numero{white-space:nowrap;color:var(--bronze)}
 .fi-salvar{position:sticky;bottom:calc(66px + env(safe-area-inset-bottom));margin:0 -18px;padding:12px 18px;display:grid;gap:8px;background:var(--fundo);box-shadow:0 -1px 0 var(--linha)}
 .fi-certo{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-8px 0 -10px}
+.fi-lida select[aria-invalid=true]{border:2px solid var(--alerta)}

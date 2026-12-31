@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Dexie from 'dexie';
+import { registerSW } from 'virtual:pwa-register';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { BrowserRouter, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { banco, PERFIL_ID } from './dados/banco';
@@ -32,6 +33,23 @@ function Navegacao() {
       {ABAS.map(([para, nome, d]) => <NavLink key={para} to={para} end={para === '/'}><svg viewBox="0 0 22 22" aria-hidden="true"><path d={d} /></svg>{nome}</NavLink>)}
     </nav>
   );
+}
+/** Avisa quando há versão nova; nunca troca sozinho, para não interromper uma série. */
+function VersaoNova() {
+  const [atualizar, setAtualizar] = useState<(() => void) | null>(null), [trocando, setTrocando] = useState(false);
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const trocar = registerSW({
+      onNeedRefresh: () => setAtualizar(() => () => { setTrocando(true); void trocar(true); setTimeout(() => location.reload(), 4000); }),
+      onRegisteredSW: (_url, registro) => {
+        const procurar = () => { if (registro && document.visibilityState === 'visible' && navigator.onLine) registro.update().catch(() => { /* tenta na próxima */ }); };
+        document.addEventListener('visibilitychange', procurar);
+        setInterval(procurar, 30 * 60_000);
+      },
+    });
+  }, []);
+  if (!atualizar || pathname.startsWith('/treino')) return null;
+  return <div className="falha nova" role="status"><p>Há uma versão nova do APEX.</p><button className="botao" disabled={trocando} onClick={atualizar}>{trocando ? 'Atualizando…' : 'Atualizar'}</button></div>;
 }
 /** Rede de segurança: nenhuma gravação falha em silêncio. */
 function FalhaAoSalvar() {
@@ -70,6 +88,7 @@ export function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <Navegacao />
+      <VersaoNova />
       <FalhaAoSalvar />
     </BrowserRouter>
   );
