@@ -23,7 +23,7 @@ No GitHub Pages: `BASE=/apex/ npm run build`, depois copie `dist/index.html` par
 2. Publique a pasta `dist` em uma hospedagem de site estático, com todas as rotas apontando para `index.html`.
 3. Abra o endereço no celular e escolha "Adicionar à Tela de Início".
 
-Use sempre o mesmo endereço: os dados ficam presos a ele. Até existir a nuvem (etapa 5), baixe uma cópia em Perfil toda semana.
+Use sempre o mesmo endereço: os dados ficam presos a ele. Sem conta, baixe uma cópia em Perfil toda semana.
 
 ## Comandos
 
@@ -47,6 +47,15 @@ Use sempre o mesmo endereço: os dados ficam presos a ele. Até existir a nuvem 
 
 O banco local e a cópia de dados continuam com o identificador `homem-funcional`. Trocar faria o app perder os dados já gravados.
 
-## Atenção para a etapa 5
+## Conta e nuvem
 
-Cada item de `treinos.itens` guarda também `original` e `sugestao` (tipo `ItemTreino`, em `src/tipos.ts`). A sincronização precisa preservar os dois campos.
+- O app funciona sem conta. Com conta, `src/dados/sincronia.ts` baixa e envia o que mudou, e vale a alteração mais recente de cada registro.
+- O banco fica no Supabase, projeto `apex`. A estrutura e as regras de acesso estão em `nuvem/esquema.sql`.
+- Só cria conta quem está em `privado.emails_permitidos`, preenchida direto no banco.
+- A chave em `src/dados/conta.ts` é pública. Nunca coloque aqui a chave `service_role` nem a senha do banco.
+- Em Authentication > URL Configuration, o Site URL precisa ser o endereço do app, senão os links de e-mail abrem no lugar errado.
+- No plano gratuito, o Supabase pausa projetos parados por alguns dias. O app continua funcionando, e basta religar no painel.
+
+## Publicar
+
+`./publicar.sh` testa, compila e publica no GitHub Pages.

@@ -1,6 +1,10 @@
 import Dexie, { type Table } from 'dexie';
 import type { Exercicio, Ficha, FichaExercicio, Id, Perfil, Registro, Serie, Treino, VersiculoPessoal } from '../tipos';
 
+/** Só deste aparelho: o que já está igual na nuvem e de qual conta são os dados. Não entram na cópia nem sobem. */
+export interface Marca { id: string; em: string }
+export interface Vinculo { id: 'nuvem'; conta: Id; cursor: number }
+
 class Banco extends Dexie {
   perfil!: Table<Perfil, Id>;
   exercicios!: Table<Exercicio, Id>;
@@ -9,6 +13,8 @@ class Banco extends Dexie {
   treinos!: Table<Treino, Id>;
   series!: Table<Serie, Id>;
   versiculos!: Table<VersiculoPessoal, Id>;
+  marcas!: Table<Marca, string>;
+  vinculo!: Table<Vinculo, string>;
   constructor() {
     // Nome antigo mantido de propósito: trocar perderia os dados já gravados.
     super('homem-funcional');
@@ -18,9 +24,14 @@ class Banco extends Dexie {
       series: 'id, treinoId, exercicioId, itemId, feitaEm',
     });
     this.version(2).stores({ versiculos: 'id' });
+    this.version(3).stores({ marcas: 'id', vinculo: 'id' });
   }
 }
 export const banco = new Banco();
+/** Tabelas com dados da pessoa: entram na cópia e na nuvem. */
+export const TABELAS = ['perfil', 'exercicios', 'fichas', 'fichaExercicios', 'treinos', 'series', 'versiculos'] as const;
+export type Tabela = (typeof TABELAS)[number];
+export const tabelasPessoais = () => TABELAS.map((n) => banco.table<Registro, Id>(n));
 export const PERFIL_ID = 'perfil';
 
 export function novoRegistro(id: Id = crypto.randomUUID()): Registro {

@@ -12,6 +12,8 @@ import { Exercicios } from './telas/exercicios/Exercicios';
 import { PaginaExercicio } from './telas/exercicios/PaginaExercicio';
 import { FormExercicio } from './telas/exercicios/FormExercicio';
 import { Logos } from './telas/logos/Logos';
+import { useConta } from './dados/conta';
+import { Conta } from './telas/conta/Conta';
 import { TelaPerfil } from './telas/perfil/TelaPerfil';
 
 const ABAS: [para: string, nome: string, desenho: string][] = [
@@ -50,10 +52,11 @@ function FalhaAoSalvar() {
 export function App() {
   const perfil = useLiveQuery(() => banco.perfil.get(PERFIL_ID));
   useEffect(() => { if (perfil) document.documentElement.dataset.tema = perfil.tema; }, [perfil]);
+  const { trocandoSenha } = useConta();
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL}>
       <Routes>
-        <Route path="/" element={<Hoje />} />
+        <Route path="/" element={trocandoSenha ? <Conta /> : <Hoje />} />
         <Route path="/treino/:id" element={<ModoTreino />} />
         <Route path="/fichas" element={<Fichas />} />
         <Route path="/fichas/colar" element={<ColarTreino />} />
@@ -62,6 +65,7 @@ export function App() {
         <Route path="/exercicios/novo" element={<FormExercicio />} />
         <Route path="/exercicios/:id" element={<PaginaExercicio />} />
         <Route path="/logos" element={<Logos />} />
+        <Route path="/conta" element={<Conta />} />
         <Route path="/perfil" element={<TelaPerfil />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

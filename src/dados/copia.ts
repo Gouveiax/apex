@@ -1,11 +1,12 @@
-import { banco } from './banco';
+import type { Registro } from '../tipos';
+import { banco, tabelasPessoais } from './banco';
 
 const APP = 'homem-funcional';
-/** Cópia completa em JSON, enquanto não existe nuvem. */
+/** Cópia completa em JSON, independente da nuvem. */
 export async function gerarCopia(): Promise<string> {
-  return banco.transaction('r', banco.tables, async () => {
+  return banco.transaction('r', tabelasPessoais(), async () => {
     const tabelas: Record<string, unknown[]> = {};
-    for (const t of banco.tables) tabelas[t.name] = await t.toArray();
+    for (const t of tabelasPessoais()) tabelas[t.name] = await t.toArray();
     return JSON.stringify({ app: APP, versao: 1, geradoEm: new Date().toISOString(), tabelas });
   });
 }
@@ -34,7 +35,7 @@ export function lerCopia(texto: string): { tabelas: Record<string, Linha[]>; tre
   if (!c || c.app !== APP || c.versao !== 1 || typeof c.geradoEm !== 'string' || Number.isNaN(Date.parse(c.geradoEm)) || !c.tabelas) throw erro;
   // Cópias anteriores ao Logos não têm esta tabela.
   if (c.tabelas.versiculos === undefined) c.tabelas.versiculos = [];
-  for (const t of banco.tables) {
+  for (const t of tabelasPessoais()) {
     const linhas = c.tabelas[t.name];
     if (!Array.isArray(linhas) || linhas.some((l) => !l || typeof l.id !== 'string')) throw erro;
   }
@@ -43,9 +44,19 @@ export function lerCopia(texto: string): { tabelas: Record<string, Linha[]>; tre
   const treinos = (tabelas.treinos as unknown as { fim: unknown; excluidoEm: unknown }[]).filter((t) => t.fim && !t.excluidoEm).length;
   return { tabelas, treinos, geradoEm: c.geradoEm };
 }
-/** Troca tudo pelo conteúdo da cópia. Se algo falhar, nada muda. */
+/**
+ * Troca tudo pelo conteúdo da cópia. Se algo falhar, nada muda.
+ * Com uma conta ligada, a cópia precisa vencer o que está na nuvem: ganha a data de agora,
+ * e o que não está nela vira exclusão, para não voltar na próxima sincronização.
+ */
 export async function restaurarCopia(tabelas: Record<string, Linha[]>): Promise<void> {
-  await banco.transaction('rw', banco.tables, async () => {
-    for (const t of banco.tables) { await t.clear(); await t.bulkAdd(tabelas[t.name]); }
+  await banco.transaction('rw', [...tabelasPessoais(), banco.vinculo], async () => {
+    const ligado = !!(await banco.vinculo.get('nuvem')), agora = new Date().toISOString();
+    for (const t of tabelasPessoais()) {
+      const novas = tabelas[t.name] as Registro[], ids = new Set(novas.map((l) => l.id));
+      const sobras = ligado ? (await t.toArray()).filter((l) => !ids.has(l.id)).map((l) => ({ ...l, excluidoEm: l.excluidoEm ?? agora, atualizadoEm: agora })) : [];
+      await t.clear();
+      await t.bulkAdd([...(ligado ? novas.map((l) => ({ ...l, atualizadoEm: agora })) : novas), ...sobras]);
+    }
   });
 }

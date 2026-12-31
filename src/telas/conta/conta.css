@@ -1,0 +1,5 @@
+.ct-form{display:grid;gap:var(--e3);grid-template-columns:minmax(0,1fr)}
+.ct-voltar{justify-self:start}
+.ct-senha{position:relative}.ct-senha input{padding-right:104px}.ct-senha .botao{position:absolute;right:12px;bottom:2px}
+.ct-trocas{display:flex;flex-wrap:wrap;gap:0 24px}
+.ct-email{font-weight:700;overflow-wrap:anywhere}

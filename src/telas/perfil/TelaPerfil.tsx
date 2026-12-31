@@ -4,6 +4,8 @@ import { alterar, banco, PERFIL_ID } from '../../dados/banco';
 import { baixarCopia, lerCopia, restaurarCopia } from '../../dados/copia';
 import { dataCurta, EQUIPAMENTOS, MUSCULOS, REGIOES } from '../../formato';
 import { ligarSemanaLeve, semanaLeveAtiva } from '../../dados/semanaLeve';
+import { Link } from 'react-router-dom';
+import { useConta } from '../../dados/conta';
 import { Triagem } from '../hoje/Triagem';
 import type { Equipamento, Musculo, Perfil, RegiaoLimitacao } from '../../tipos';
 import './perfil.css';
@@ -33,6 +35,7 @@ const inteiro = (t: string, min: number, max: number) => (/^\d+$/.test(t.trim())
 
 export function TelaPerfil() {
   const perfil = useLiveQuery(async () => (await banco.perfil.get(PERFIL_ID)) ?? null);
+  const { email } = useConta();
   const [copia, setCopia] = useState('');
   const [triando, setTriando] = useState(false);
   if (perfil === undefined) return <main className="tela"><p className="apagado">Carregando…</p></main>;
@@ -58,6 +61,9 @@ export function TelaPerfil() {
   return (
     <main className="tela">
       <h1>Perfil</h1>
+      <section className="painel pf-secao"><h2>Conta</h2>
+        <p className="apagado pequeno">{email ?? 'Entre para salvar seus treinos na nuvem e usar em outro aparelho.'}</p>
+        <Link className={`botao ${email ? '' : 'principal'}`} to="/conta">{email ? 'Ver conta' : 'Entrar ou criar conta'}</Link></section>
       <section className="painel pf-secao"><h2>Dados</h2>
         <Campo rotulo="Nome" inicial={perfil.nome ?? ''} teclado="text" validar={(t) => ({ nome: t.trim().slice(0, 30) })} />
         <Campo rotulo="Data de nascimento" tipo="date" inicial={perfil.nascimento ?? ''}
@@ -111,7 +117,7 @@ export function TelaPerfil() {
           {leve ? 'Semana leve ligada' : 'Semana leve desligada'}</button>
       </section>
       <section className="painel pf-secao"><h2>Seus dados</h2>
-        <p>Os dados ficam só neste aparelho. Apagar os dados do navegador apaga o histórico.</p>
+        <p>{email ? 'Seus dados ficam neste aparelho e na nuvem.' : 'Os dados ficam só neste aparelho. Apagar o app apaga o histórico.'}</p>
         <button type="button" className="botao" onClick={baixar}>Baixar cópia dos dados</button>
         <label className="campo"><span>Restaurar de uma cópia</span>
           <input type="file" accept=".json,application/json" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; void restaurar(f); }} /></label>

@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useConta } from '../../dados/conta';
 import { alterar, banco, PERFIL_ID } from '../../dados/banco';
 import { MUSCULOS, REGIOES } from '../../formato';
 import type { Musculo, RegiaoLimitacao } from '../../tipos';
@@ -7,6 +9,7 @@ import type { Musculo, RegiaoLimitacao } from '../../tipos';
 export function BoasVindas() {
   const [nome, setNome] = useState(''), [dias, setDias] = useState(3), [erro, setErro] = useState('');
   const [musculos, setMusculos] = useState<Musculo[]>([]), [regioes, setRegioes] = useState<RegiaoLimitacao[]>([]);
+  const { avisoLink } = useConta();
   const alterna = <T,>(l: T[], v: T) => (l.includes(v) ? l.filter((x) => x !== v) : [...l, v]);
   const salvar = async () => {
     try { await alterar(banco.perfil, PERFIL_ID, { nome: nome.trim(), diasPorSemana: dias, musculosAtencao: musculos, limitacoes: regioes }); window.scrollTo(0, 0); }
@@ -15,6 +18,8 @@ export function BoasVindas() {
   return (
     <main className="tela bv">
       <div><strong className="marca">APEX</strong><p className="lema">AD SUMMA PER DISCIPLINAM</p></div>
+      {avisoLink && <p className="painel" role="status">{avisoLink}</p>}
+      <Link className="botao largo" to="/conta">Já tenho conta</Link>
       <h1>Vamos ajustar para você</h1>
       <label className="campo"><span>Como quer ser chamado?</span><input value={nome} autoComplete="given-name" maxLength={30} onChange={(e) => setNome(e.target.value)} /></label>
       <section role="group" aria-label="Dias de treino por semana"><h2>Quantos dias por semana quer treinar?</h2>

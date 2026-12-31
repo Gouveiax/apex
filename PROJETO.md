@@ -187,7 +187,7 @@ Fazer uma por vez. Ao fim de cada uma: testes passando, resumo do que funciona e
 
 Usar o app de verdade por duas semanas a partir da etapa 3, antes de seguir para a versão 2. Até a etapa 5, os dados ficam só no aparelho: incluir já na etapa 3 um botão simples de exportar cópia em JSON.
 
-> Situação em 31/12/2026: etapas 1 a 4 prontas, com triagem e restauração de cópia adiantadas. O app passou a se chamar APEX ("Ad summa per disciplinam"), com visual novo, aba Logos (um versículo por dia) e cuidado por músculo. Esta nota vale sobre a seção 10 onde houver diferença: dourado é a cor de ação, verde marca o que foi feito, e há fotos de ambiente. Próxima: gráficos de evolução (etapa 6) e depois nuvem (etapa 5). APEX Score e IA continuam nas versões 2 e 3.
+> Situação em 31/12/2026: etapas 1 a 4 prontas, com triagem e restauração de cópia adiantadas. O app passou a se chamar APEX ("Ad summa per disciplinam"), com visual novo, aba Logos (um versículo por dia) e cuidado por músculo. Esta nota vale sobre a seção 10 onde houver diferença: dourado é a cor de ação, verde marca o que foi feito, e há fotos de ambiente. A etapa 5 (login e sincronização) também está pronta, além de "Colar treino". Próxima: gráficos de evolução (etapa 6). APEX Score e IA continuam nas versões 2 e 3.
 
 ## 12. Primeiro comando
 
