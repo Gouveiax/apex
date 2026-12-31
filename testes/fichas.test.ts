@@ -27,7 +27,7 @@ describe('fichas iniciais', () => {
     const [a, b] = await Promise.all([criarFichasIniciais(), criarFichasIniciais()]);
     expect([a.criou, b.criou].sort()).toEqual([false, true]);
     const f = await fichas();
-    expect(f.map((x) => x.nome)).toEqual(['Dia A', 'Dia B', 'Dia C']);
+    expect(f.map((x) => x.nome)).toEqual(['Treino A', 'Treino B', 'Treino C']);
     for (const x of f) expect(await itensDaFicha(x.id)).toHaveLength(5);
     expect((await itensDaFicha(f[0].id))[0]).toMatchObject({ series: 3, alvoMin: 8, alvoMax: 12, rirAlvo: 2, descansoSeg: 120 });
   });
@@ -39,8 +39,8 @@ describe('fichas iniciais', () => {
     ]);
     const r = await criarFichasIniciais();
     // flexao não está no Dia A, então é o primeiro substituto válido
-    expect(r.trocas).toMatchObject([{ dia: 'Dia A', de: 'supino-reto', para: 'flexao' }]);
-    expect(r.semSubstituto).toMatchObject([{ dia: 'Dia C', nome: 'leg-press' }]);
+    expect(r.trocas).toMatchObject([{ dia: 'Treino A', de: 'supino-reto', para: 'flexao' }]);
+    expect(r.semSubstituto).toMatchObject([{ dia: 'Treino C', nome: 'leg-press' }]);
     expect(await itensDaFicha((await fichas())[2].id)).toHaveLength(4);
   });
   it('não cria fichas vazias sem biblioteca', async () => {

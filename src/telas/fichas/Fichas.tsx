@@ -23,7 +23,7 @@ export function Fichas() {
     <main className="tela">
       <h1>Fichas</h1>
       {resultado && (resultado.trocas.length > 0 || resultado.semSubstituto.length > 0) && (
-        <section className="fi-aviso" aria-live="polite">
+        <section className="fi-aviso painel" aria-live="polite">
           <h2>Ajustes pelo seu perfil</h2>
           <ul>
             {resultado.trocas.map((t) => <li key={t.dia + t.de}>{t.dia}: {t.para} no lugar de {t.de}, {t.motivo}.</li>)}
@@ -40,13 +40,13 @@ export function Fichas() {
         </div>
       ) : (
         <>
-          <ul className="lista">{fichas.map((f) => (
-            <li key={f.id}>
-              <Link className="linha" to={`/fichas/${f.id}`}><strong>{f.nome}</strong>
+          <ul className="fi-fichas">{fichas.map((f) => (
+            <li key={f.id} className="painel">
+              <Link className="fi-abrir" to={`/fichas/${f.id}`}><strong className="titulo">{f.nome}</strong>
                 <span className="apagado pequeno">{f.total} {f.total === 1 ? 'exercício' : 'exercícios'}</span></Link>
               <div className="fi-acoes">
-                <button type="button" className="botao" onClick={() => uma(() => duplicarFicha(f.id))}>Duplicar</button>
-                <button type="button" className="botao perigo" onClick={() => { if (confirm(`Excluir a ficha "${f.nome}"?`)) void uma(() => excluirFicha(f.id)); }}>Excluir</button>
+                <button type="button" className="botao simples" onClick={() => uma(() => duplicarFicha(f.id))}>Duplicar</button>
+                <button type="button" className="botao simples perigo" onClick={() => { if (confirm(`Excluir a ficha "${f.nome}"?`)) void uma(() => excluirFicha(f.id)); }}>Excluir</button>
               </div>
             </li>))}</ul>
           <button type="button" className="botao principal" onClick={criarDoZero}>Nova ficha</button>

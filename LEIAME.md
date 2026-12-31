@@ -1,4 +1,4 @@
-# Homem Funcional
+# APEX
 
 App pessoal de treino que funciona no navegador e pode ser instalado no celular. O plano completo está em `PROJETO.md`.
 
@@ -34,6 +34,16 @@ Use sempre o mesmo endereço: os dados ficam presos a ele. Até existir a nuvem 
 - `src/dados`: banco local, exercícios, fichas, treinos e cópia
 - `src/telas`: telas do app
 - `testes`: testes automáticos
+
+## Origem do que não é código
+
+- Versículos: Biblica® Open Nova Bíblia Viva, licença CC BY-SA 4.0. O crédito na aba Logos precisa continuar.
+- Fotos (`public/fotos`): geradas por IA, só para ambiente, nunca para ensinar execução. Estão em resolução reduzida; para trocar, mantenha os mesmos nomes.
+- Fontes: Archivo e Newsreader, licença OFL.
+
+## Nomes antigos no código
+
+O banco local e a cópia de dados continuam com o identificador `homem-funcional`. Trocar faria o app perder os dados já gravados.
 
 ## Atenção para a etapa 5
 

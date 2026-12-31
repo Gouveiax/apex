@@ -11,7 +11,7 @@ export async function gerarCopia(): Promise<string> {
 }
 /** Devolve false se o usuário cancelar. No iPhone usa a folha de compartilhar, pois o app instalado não baixa arquivos bem. */
 export async function baixarCopia(): Promise<boolean> {
-  const nome = `${APP}-${new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' })}.json`;
+  const nome = `apex-${new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' })}.json`;
   const arquivo = new File([await gerarCopia()], nome, { type: 'application/json' });
   if (navigator.canShare?.({ files: [arquivo] })) {
     try { await navigator.share({ files: [arquivo] }); return true; } catch (e) {
@@ -28,10 +28,12 @@ export async function baixarCopia(): Promise<boolean> {
 type Linha = { id: string };
 /** Confere o arquivo inteiro antes de mexer em qualquer dado. */
 export function lerCopia(texto: string): { tabelas: Record<string, Linha[]>; treinos: number; geradoEm: string } {
-  const erro = new Error('Este arquivo não é uma cópia válida do Homem Funcional.');
+  const erro = new Error('Este arquivo não é uma cópia válida do APEX.');
   let c: { app?: unknown; versao?: unknown; geradoEm?: unknown; tabelas?: Record<string, unknown> };
   try { c = JSON.parse(texto); } catch { throw erro; }
   if (!c || c.app !== APP || c.versao !== 1 || typeof c.geradoEm !== 'string' || Number.isNaN(Date.parse(c.geradoEm)) || !c.tabelas) throw erro;
+  // Cópias anteriores ao Logos não têm esta tabela.
+  if (c.tabelas.versiculos === undefined) c.tabelas.versiculos = [];
   for (const t of banco.tables) {
     const linhas = c.tabelas[t.name];
     if (!Array.isArray(linhas) || linhas.some((l) => !l || typeof l.id !== 'string')) throw erro;

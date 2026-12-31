@@ -43,7 +43,7 @@ function Item({ item, exercicio, primeiro, ultimo }: { item: FichaExercicio; exe
     </div>
   );
   return (
-    <li className="fi-item">
+    <li className="fi-item painel">
       <h2>{exercicio ? <Link className="linha" to={`/exercicios/${exercicio.id}`}>{nome}</Link> : nome}</h2>
       {exercicio?.porLado && <p className="apagado pequeno">Valores para cada lado.</p>}
       <div className="fi-campos">
@@ -109,7 +109,7 @@ export function EditarFicha() {
       <Nome ficha={ficha} />
       <p className="apagado pequeno">As mudanças são salvas sozinhas.</p>
       {!itens.length ? <p className="apagado">Nenhum exercício nesta ficha.</p> : (
-        <ul className="lista">{itens.map((i, n) => (
+        <ul className="fi-fichas">{itens.map((i, n) => (
           <Item key={i.id} item={i} exercicio={porId.get(i.exercicioId)} primeiro={n === 0} ultimo={n === itens.length - 1} />))}</ul>
       )}
       <Adicionar fichaId={ficha.id} exercicios={ativos(exercicios)} perfil={perfil} />

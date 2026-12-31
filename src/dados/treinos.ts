@@ -2,6 +2,7 @@ import { banco, alterar, ativos, excluir, novoRegistro, PERFIL_ID } from './banc
 import { diaLocal } from '../formato';
 import { nivelProntidao } from '../regras/prontidao';
 import { sugerir } from '../regras/progressao';
+import { musculosDeAtencao } from './fichas';
 import { semanaLeveAtiva } from './semanaLeve';
 import type { Exercicio, Ficha, FichaExercicio, Id, ItemTreino, Prontidao, Serie, SessaoExercicio, TipoRegistro, Treino } from '../tipos';
 
@@ -242,7 +243,8 @@ export async function opcoesDeTroca(treino: Treino, itemId: Id): Promise<Exercic
   const posicao = (e: Exercicio) => { const n = atual.substitutos.indexOf(e.id); return n < 0 ? Infinity : n; };
   return ativos(await banco.exercicios.toArray())
     .filter((e) => (e.padrao === atual.padrao || atual.substitutos.includes(e.id)) && e.id !== atual.id && !jaNoTreino.has(e.id) && e.equipamentos.every((x) => tem.has(x)) && !e.exige.some((r) => limites.has(r)))
-    .sort((a, b) => (posicao(a) === posicao(b) ? a.nome.localeCompare(b.nome, 'pt-BR') : posicao(a) - posicao(b)));
+    // O que não força um músculo que pede cuidado vem antes.
+    .sort((a, b) => musculosDeAtencao(a, perfil).length - musculosDeAtencao(b, perfil).length || (posicao(a) === posicao(b) ? a.nome.localeCompare(b.nome, 'pt-BR') : posicao(a) - posicao(b)));
 }
 const ALVO_PADRAO: Record<TipoRegistro, [number, number]> = { 'carga-reps': [8, 12], reps: [8, 12], tempo: [30, 45], 'carga-distancia': [20, 30] };
 /** Séries feitas ficam no exercício original; o que falta vira um item novo logo depois. Devolve o item do novo exercício. */

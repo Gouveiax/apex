@@ -1,6 +1,8 @@
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { iniciarDados } from './dados/iniciar';
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/newsreader/opsz.css';
 import './estilo.css';
 
 const raiz = createRoot(document.getElementById('raiz')!);

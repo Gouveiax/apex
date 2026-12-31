@@ -35,6 +35,10 @@ export interface Perfil extends Registro {
   experiencia: 'iniciante' | 'intermediario' | 'avancado';
   diasPorSemana: number; minutosPorTreino: number;
   equipamentos: Equipamento[]; limitacoes: RegiaoLimitacao[]; observacoes: string;
+  /** Ausente até as boas-vindas serem respondidas. */
+  nome?: string;
+  /** Músculos que pedem cuidado (lesão antiga, por exemplo): o app avisa, mas não tira o exercício. */
+  musculosAtencao?: Musculo[];
   tema: 'escuro' | 'claro';
   semanaLeve: boolean;
   /** Início da semana leve, que dura 7 dias. */
@@ -43,6 +47,8 @@ export interface Perfil extends Registro {
   /** Triagem de saúde; ausente até ser respondida. */
   triagem?: { data: string; algumSim: boolean };
 }
+/** O que o usuário mudou em um versículo; o id é o da lista de versículos. */
+export interface VersiculoPessoal extends Registro { guardado: boolean; texto: string | null; traducao: string | null }
 export interface Ficha extends Registro { nome: string; ordem: number; arquivada: boolean }
 export interface FichaExercicio extends Registro {
   fichaId: Id; exercicioId: Id; ordem: number; series: number;

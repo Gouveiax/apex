@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ativos, banco } from '../../dados/banco';
-import { excluirExercicio } from '../../dados/fichas';
+import { MapaCorpo } from '../../componentes/MapaCorpo';
+import { ativos, banco, PERFIL_ID } from '../../dados/banco';
+import { excluirExercicio, impedimento, musculosDeAtencao } from '../../dados/fichas';
 import { EQUIPAMENTOS, kg, MUSCULOS, PADROES, REGIOES } from '../../formato';
 import './exercicios.css';
 
@@ -18,12 +19,12 @@ export function PaginaExercicio() {
   const navegar = useNavigate();
   const dados = useLiveQuery(async () => {
     const e = await banco.exercicios.get(id);
-    if (!e || e.excluidoEm) return { id, e: null, substitutos: [] };
+    if (!e || e.excluidoEm) return { id, e: null, substitutos: [], perfil: undefined };
     const substitutos = ativos((await banco.exercicios.bulkGet(e.substitutos)).filter((s) => !!s));
-    return { id, e, substitutos };
+    return { id, e, substitutos, perfil: await banco.perfil.get(PERFIL_ID) };
   }, [id]);
   if (!dados || dados.id !== id) return <main className="tela"><p className="apagado">Carregando…</p></main>;
-  const { e, substitutos } = dados;
+  const { e, substitutos, perfil } = dados;
   if (!e) return <main className="tela"><h1>Exercício não encontrado</h1><Link className="botao" to="/exercicios">Ver exercícios</Link></main>;
 
   async function apagar() {
@@ -32,13 +33,21 @@ export function PaginaExercicio() {
     navegar('/exercicios', { replace: true });
   }
   const nomes = <T extends string>(l: T[], r: Record<T, string>) => l.map((x) => r[x]).join(', ');
+  // Foto só de ambiente: nunca mostra a execução.
+  const foto = e.equipamentos.some((q) => q === 'halteres' || q === 'kettlebell') ? 'halter' : e.equipamentos.some((q) => q === 'barra' || q === 'barra-hexagonal') ? 'barra' : 'atleta';
+  const atencao = musculosDeAtencao(e, perfil), limitacao = impedimento(e, perfil) === 'limitação';
   return (
-    <main className="tela">
-      <Link className="botao ex-voltar" to="/exercicios">Voltar</Link>
-      <header><h1>{e.nome}</h1>{e.nomeEn && <p className="apagado" lang="en">{e.nomeEn}</p>}</header>
+    <main>
+      <section className={`capa noite ex-capa ${foto}`}><img src={`/fotos/${foto}.jpg`} alt="" />
+        <button type="button" className="botao ex-voltar" onClick={() => (window.history.state?.idx > 0 ? navegar(-1) : navegar('/exercicios'))}>Voltar</button>
+        <header><h1>{e.nome}</h1><p className="pequeno">{e.nomeEn && <span lang="en">{e.nomeEn}. </span>}{NIVEIS[e.nivel]}.</p></header></section>
+      <div className="tela ex-resto">
+      {(atencao.length > 0 || limitacao) && <section className="painel ex-secao">
+        <h2 className={limitacao ? 'alerta' : 'bronze'}>{limitacao ? 'Força uma limitação do seu perfil' : `Cuidado com ${nomes(atencao, MUSCULOS).toLowerCase()}`}</h2>
+        <p>{limitacao ? 'Prefira um dos substitutos no fim da página.' : 'Este exercício usa bastante esse músculo. Comece leve e pare se sentir dor ou fisgada.'}</p></section>}
+      <MapaCorpo principais={e.musculosPrincipais} secundarios={e.musculosSecundarios} />
       <dl className="ex-ficha">
         <dt>Movimento</dt><dd>{PADROES[e.padrao]}</dd>
-        <dt>Nível</dt><dd>{NIVEIS[e.nivel]}</dd>
         <dt>Equipamento</dt><dd>{nomes(e.equipamentos, EQUIPAMENTOS)}</dd>
         <dt>Músculos principais</dt><dd>{nomes(e.musculosPrincipais, MUSCULOS)}</dd>
         {e.musculosSecundarios.length > 0 && <><dt>Também trabalha</dt><dd>{nomes(e.musculosSecundarios, MUSCULOS)}</dd></>}
@@ -58,6 +67,7 @@ export function PaginaExercicio() {
         {substitutos.map((s) => <li key={s.id}><Link className="linha" to={`/exercicios/${s.id}`}>{s.nome}</Link></li>)}
       </ul></Secao>}
       {e.personalizado && <button type="button" className="botao perigo" onClick={apagar}>Excluir exercício</button>}
+      </div>
     </main>
   );
 }

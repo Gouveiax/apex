@@ -2,28 +2,28 @@ import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { alterar, banco, PERFIL_ID } from '../../dados/banco';
 import { baixarCopia, lerCopia, restaurarCopia } from '../../dados/copia';
-import { dataCurta, EQUIPAMENTOS, REGIOES } from '../../formato';
+import { dataCurta, EQUIPAMENTOS, MUSCULOS, REGIOES } from '../../formato';
 import { ligarSemanaLeve, semanaLeveAtiva } from '../../dados/semanaLeve';
 import { Triagem } from '../hoje/Triagem';
-import type { Equipamento, Perfil, RegiaoLimitacao } from '../../tipos';
+import type { Equipamento, Musculo, Perfil, RegiaoLimitacao } from '../../tipos';
 import './perfil.css';
 
 const salvar = (m: Partial<Perfil>) => alterar(banco.perfil, PERFIL_ID, m);
 /** Lê e grava na mesma transação, para toques seguidos não se perderem. */
-function alternar<K extends 'equipamentos' | 'limitacoes'>(campo: K, valor: Perfil[K][number]) {
+function alternar<K extends 'equipamentos' | 'limitacoes' | 'musculosAtencao'>(campo: K, valor: NonNullable<Perfil[K]>[number]) {
   return banco.transaction('rw', banco.perfil, async () => {
-    const lista = (await banco.perfil.get(PERFIL_ID))![campo] as string[];
+    const lista = ((await banco.perfil.get(PERFIL_ID))![campo] ?? []) as string[];
     await salvar({ [campo]: lista.includes(valor) ? lista.filter((v) => v !== valor) : [...lista, valor] });
   });
 }
 
-function Campo({ rotulo, tipo = 'text', inicial, validar }: { rotulo: string; tipo?: string; inicial: string; validar: (t: string) => Partial<Perfil> | string }) {
+function Campo({ rotulo, tipo = 'text', teclado = 'numeric', inicial, validar }: { rotulo: string; tipo?: string; teclado?: 'text' | 'numeric'; inicial: string; validar: (t: string) => Partial<Perfil> | string }) {
   const [texto, setTexto] = useState(inicial);
   const r = validar(texto);
   return (
     <div>
       <label className="campo"><span>{rotulo}</span>
-        <input type={tipo} inputMode={tipo === 'text' ? 'numeric' : undefined} value={texto} aria-invalid={typeof r === 'string'}
+        <input type={tipo} inputMode={tipo === 'text' ? teclado : undefined} value={texto} aria-invalid={typeof r === 'string'}
           onChange={(e) => { setTexto(e.target.value); const n = validar(e.target.value); if (typeof n !== 'string') void salvar(n); }} /></label>
       {typeof r === 'string' && <p className="alerta pequeno" role="alert">{r} Não salvo.</p>}
     </div>
@@ -58,7 +58,8 @@ export function TelaPerfil() {
   return (
     <main className="tela">
       <h1>Perfil</h1>
-      <section className="pf-secao"><h2>Dados</h2>
+      <section className="painel pf-secao"><h2>Dados</h2>
+        <Campo rotulo="Nome" inicial={perfil.nome ?? ''} teclado="text" validar={(t) => ({ nome: t.trim().slice(0, 30) })} />
         <Campo rotulo="Data de nascimento" tipo="date" inicial={perfil.nascimento ?? ''}
           validar={(t) => !t ? { nascimento: null } : t >= '1900-01-01' && t <= hoje ? { nascimento: t } : 'Data inválida.'} />
         <Campo rotulo="Altura (cm)" inicial={perfil.alturaCm?.toString() ?? ''}
@@ -74,35 +75,42 @@ export function TelaPerfil() {
         <label className="campo"><span>Observações</span>
           <textarea rows={3} defaultValue={perfil.observacoes} onChange={(e) => salvar({ observacoes: e.target.value })} /></label>
       </section>
-      <section className="pf-secao"><h2 id="pf-equip">Equipamentos que você tem</h2>
+      <section className="painel pf-secao"><h2 id="pf-equip">Equipamentos que você tem</h2>
         <div className="opcoes" role="group" aria-labelledby="pf-equip">
           {(Object.keys(EQUIPAMENTOS) as Equipamento[]).filter((k) => k !== 'nenhum').map((k) => (
             <button type="button" key={k} className="opcao" aria-pressed={perfil.equipamentos.includes(k)} onClick={() => alternar('equipamentos', k)}>{EQUIPAMENTOS[k]}</button>))}
         </div>
       </section>
-      <section className="pf-secao"><h2 id="pf-lim">Limitações</h2>
-        <p className="apagado pequeno">Marque onde você sente dor ou tem restrição. Fichas já criadas não mudam.</p>
+      <section className="painel pf-secao"><h2 id="pf-mus">Músculos que pedem cuidado</h2>
+        <p className="apagado pequeno">Uma lesão antiga, por exemplo. O app avisa antes e durante o treino, mas mantém o exercício.</p>
+        <div className="opcoes" role="group" aria-labelledby="pf-mus">
+          {(Object.keys(MUSCULOS) as Musculo[]).map((k) => (
+            <button type="button" key={k} className="opcao" aria-pressed={!!perfil.musculosAtencao?.includes(k)} onClick={() => alternar('musculosAtencao', k)}>{MUSCULOS[k]}</button>))}
+        </div>
+      </section>
+      <section className="painel pf-secao"><h2 id="pf-lim">Articulações que não pode forçar</h2>
+        <p className="apagado pequeno">Antes de cada treino, o app confere a ficha e oferece a troca do que não combina.</p>
         <div className="opcoes" role="group" aria-labelledby="pf-lim">
           {(Object.keys(REGIOES) as RegiaoLimitacao[]).map((k) => (
             <button type="button" key={k} className="opcao" aria-pressed={perfil.limitacoes.includes(k)} onClick={() => alternar('limitacoes', k)}>{REGIOES[k]}</button>))}
         </div>
       </section>
-      <section className="pf-secao"><h2>Triagem de saúde</h2>
+      <section className="painel pf-secao"><h2>Triagem de saúde</h2>
         <p className="apagado pequeno">{perfil.triagem ? `Respondida em ${new Date(perfil.triagem.data).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })}. Refaça se sua saúde mudar.` : 'Ainda não respondida.'}</p>
         <button type="button" className="botao" onClick={() => { setTriando(true); window.scrollTo(0, 0); }}>{perfil.triagem ? 'Refazer triagem' : 'Responder agora'}</button>
       </section>
-      <section className="pf-secao"><h2 id="pf-tema">Tema</h2>
+      <section className="painel pf-secao"><h2 id="pf-tema">Tema</h2>
         <div className="opcoes" role="group" aria-labelledby="pf-tema">
           {(['escuro', 'claro'] as const).map((t) => (
             <button type="button" key={t} className="opcao" aria-pressed={perfil.tema === t} onClick={() => salvar({ tema: t })}>{t === 'escuro' ? 'Escuro' : 'Claro'}</button>))}
         </div>
       </section>
-      <section className="pf-secao"><h2>Semana leve</h2>
+      <section className="painel pf-secao"><h2>Semana leve</h2>
         <p className="apagado pequeno">Para descansar o corpo: mesma carga, com cerca de metade das séries. Termina sozinha em 7 dias.</p>
         <button type="button" className="opcao" aria-pressed={leve} onClick={() => ligarSemanaLeve(!leve)}>
           {leve ? 'Semana leve ligada' : 'Semana leve desligada'}</button>
       </section>
-      <section className="pf-secao"><h2>Seus dados</h2>
+      <section className="painel pf-secao"><h2>Seus dados</h2>
         <p>Os dados ficam só neste aparelho. Apagar os dados do navegador apaga o histórico.</p>
         <button type="button" className="botao" onClick={baixar}>Baixar cópia dos dados</button>
         <label className="campo"><span>Restaurar de uma cópia</span>

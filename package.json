@@ -1,7 +1,7 @@
 {
-  "name": "homem-funcional",
+  "name": "apex",
   "version": "1.0.0",
-  "description": "App pessoal de treino Homem Funcional",
+  "description": "APEX, app pessoal de treino",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
@@ -13,6 +13,8 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@fontsource-variable/archivo": "^6.0.2",
+    "@fontsource-variable/newsreader": "^6.0.3",
     "dexie": "^4.4.7",
     "dexie-react-hooks": "^4.4.0",
     "react": "^19.3.1",

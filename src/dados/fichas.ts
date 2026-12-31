@@ -1,11 +1,11 @@
 import { alterar, ativos, banco, excluir, novoRegistro, PERFIL_ID } from './banco';
-import type { Exercicio, Ficha, FichaExercicio, Id, Perfil, TipoRegistro } from '../tipos';
+import type { Exercicio, Ficha, FichaExercicio, Id, Musculo, Perfil, TipoRegistro } from '../tipos';
 
 type Modelo = [exercicioId: Id, series: number, min: number, max: number, descansoSeg: number];
 const DIAS: { nome: string; itens: Modelo[] }[] = [
-  { nome: 'Dia A', itens: [['agachamento-goblet', 3, 8, 12, 120], ['supino-reto', 3, 6, 10, 120], ['remada-baixa', 3, 8, 12, 90], ['farmers-walk', 3, 30, 30, 90], ['prancha', 3, 30, 45, 60]] },
-  { nome: 'Dia B', itens: [['terra-romeno', 3, 8, 10, 120], ['desenvolvimento-halteres', 3, 8, 12, 120], ['puxada-frente', 3, 8, 12, 90], ['avanco', 2, 8, 12, 90], ['pallof-press', 2, 10, 12, 60]] },
-  { nome: 'Dia C', itens: [['leg-press', 3, 10, 12, 120], ['flexao', 3, 8, 15, 120], ['remada-unilateral', 3, 8, 12, 90], ['caminhada-carga-um-lado', 3, 20, 20, 90], ['dead-bug', 2, 8, 12, 60]] },
+  { nome: 'Treino A', itens: [['agachamento-goblet', 3, 8, 12, 120], ['supino-reto', 3, 6, 10, 120], ['remada-baixa', 3, 8, 12, 90], ['farmers-walk', 3, 30, 30, 90], ['prancha', 3, 30, 45, 60]] },
+  { nome: 'Treino B', itens: [['terra-romeno', 3, 8, 10, 120], ['desenvolvimento-halteres', 3, 8, 12, 120], ['puxada-frente', 3, 8, 12, 90], ['avanco', 2, 8, 12, 90], ['pallof-press', 2, 10, 12, 60]] },
+  { nome: 'Treino C', itens: [['leg-press', 3, 10, 12, 120], ['flexao', 3, 8, 15, 120], ['remada-unilateral', 3, 8, 12, 90], ['caminhada-carga-um-lado', 3, 20, 20, 90], ['dead-bug', 2, 8, 12, 60]] },
 ];
 
 const NIVEIS: Perfil['experiencia'][] = ['iniciante', 'intermediario', 'avancado'];
@@ -52,18 +52,13 @@ export function criarFichasIniciais(): Promise<ResultadoFichas> {
         const problema = impedimento(original, perfil);
         if (problema) {
           const motivo = problema === 'limitação' ? 'por causa de uma limitação do seu perfil' : 'por falta de equipamento';
-          const serve = (s: Exercicio | undefined): s is Exercicio => !!s && !impedimento(s, perfil) && !usados.has(s.id) && !originais.has(s.id);
-          const indicados = original.substitutos.map((s) => porId.get(s)).filter(serve);
-          const noNivel = (s: Exercicio) => NIVEIS.indexOf(s.nivel) <= NIVEIS.indexOf(perfil?.experiencia ?? 'iniciante');
-          // Primeiro o que cabe no nível da pessoa: indicado ou, na falta, do mesmo movimento.
-          const sub = indicados.find(noNivel) ?? [...porId.values()].find((s) => s.padrao === original.padrao && serve(s) && noNivel(s)) ?? indicados[0];
+          const sub = substituto(original, porId, perfil, new Set([...usados, ...originais]));
           if (!sub) { resultado.semSubstituto.push({ dia: dia.nome, nome: original.nome, motivo }); continue; }
           resultado.trocas.push({ dia: dia.nome, de: original.nome, para: sub.nome, motivo });
           escolhido = sub;
         }
         usados.add(escolhido.id);
-        // Faixa de outra unidade (ex.: metros virando repetições) não vale para o substituto.
-        const [alvoMin, alvoMax] = unidade(escolhido.tipo) === unidade(original.tipo) ? [min, max] : FAIXA_PADRAO[escolhido.tipo];
+        const [alvoMin, alvoMax] = faixaPara(original, escolhido, min, max);
         await banco.fichaExercicios.add({ ...novoRegistro(), fichaId: ficha.id, exercicioId: escolhido.id, ordem: ordem++, series, alvoMin, alvoMax, rirAlvo: 2, descansoSeg });
       }
     }
@@ -71,6 +66,45 @@ export function criarFichasIniciais(): Promise<ResultadoFichas> {
     return resultado;
   });
 }
+
+/** Exercícios da ficha que não servem para o perfil de hoje, que pode ter mudado depois de criada a ficha. */
+export async function conflitosDaFicha(fichaId: Id): Promise<{ item: FichaExercicio; exercicio: Exercicio; problema: 'equipamento' | 'limitação' }[]> {
+  const [itens, perfil] = await Promise.all([itensDaFicha(fichaId), banco.perfil.get(PERFIL_ID)]);
+  const exercicios = await banco.exercicios.bulkGet(itens.map((i) => i.exercicioId));
+  return itens.flatMap((item, n) => {
+    const exercicio = exercicios[n], problema = exercicio && !exercicio.excluidoEm ? impedimento(exercicio, perfil) : null;
+    return exercicio && problema ? [{ item, exercicio, problema }] : [];
+  });
+}
+/** Troca na própria ficha o que não serve para o perfil. O que não tem substituto fica como está e é devolvido. */
+export function ajustarFicha(fichaId: Id): Promise<{ trocas: Omit<Troca, 'dia'>[]; semSubstituto: string[] }> {
+  return banco.transaction('rw', banco.fichaExercicios, banco.exercicios, banco.perfil, async () => {
+    const perfil = await banco.perfil.get(PERFIL_ID), usados = new Set((await itensDaFicha(fichaId)).map((i) => i.exercicioId));
+    const porId = new Map(ativos(await banco.exercicios.toArray()).map((e) => [e.id, e]));
+    const trocas: Omit<Troca, 'dia'>[] = [], semSubstituto: string[] = [];
+    for (const { item, exercicio, problema } of await conflitosDaFicha(fichaId)) {
+      const sub = substituto(exercicio, porId, perfil, usados);
+      if (!sub) { semSubstituto.push(exercicio.nome); continue; }
+      usados.add(sub.id);
+      const [alvoMin, alvoMax] = faixaPara(exercicio, sub, item.alvoMin, item.alvoMax);
+      await alterar(banco.fichaExercicios, item.id, { exercicioId: sub.id, alvoMin, alvoMax });
+      trocas.push({ de: exercicio.nome, para: sub.nome, motivo: problema });
+    }
+    return { trocas, semSubstituto };
+  });
+}
+/** Primeiro o que cabe no nível da pessoa: indicado ou, na falta, do mesmo movimento. */
+function substituto(original: Exercicio, porId: Map<Id, Exercicio>, perfil: Perfil | undefined, evitar: Set<Id>): Exercicio | undefined {
+  const serve = (s: Exercicio | undefined): s is Exercicio => !!s && s.id !== original.id && !impedimento(s, perfil) && !evitar.has(s.id);
+  const noNivel = (s: Exercicio) => NIVEIS.indexOf(s.nivel) <= NIVEIS.indexOf(perfil?.experiencia ?? 'iniciante');
+  const indicados = original.substitutos.map((s) => porId.get(s)).filter(serve);
+  return indicados.find(noNivel) ?? [...porId.values()].find((s) => s.padrao === original.padrao && serve(s) && noNivel(s)) ?? indicados[0];
+}
+/** Faixa de outra unidade (ex.: metros virando repetições) não vale para o substituto. */
+const faixaPara = (de: Exercicio, para: Exercicio, min: number, max: number) => (unidade(de.tipo) === unidade(para.tipo) ? [min, max] : FAIXA_PADRAO[para.tipo]);
+/** Músculos do exercício que o perfil marcou como "pede cuidado". */
+export const musculosDeAtencao = (e: Exercicio, perfil: Pick<Perfil, 'musculosAtencao'> | undefined): Musculo[] =>
+  e.musculosPrincipais.filter((m) => perfil?.musculosAtencao?.includes(m));
 
 const unidade = (t: TipoRegistro) => (t === 'carga-reps' || t === 'reps' ? 'reps' : t);
 export const FAIXA_PADRAO: Record<TipoRegistro, [number, number]> = { 'carga-reps': [8, 12], reps: [8, 12], tempo: [30, 45], 'carga-distancia': [20, 30] };

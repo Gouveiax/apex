@@ -1,0 +1,14 @@
+.logos{min-height:calc(100dvh - 66px - env(safe-area-inset-bottom));padding:calc(28px + env(safe-area-inset-top)) 18px 20px;gap:30px;background:#1b1a19}
+.logos>img{left:0;top:15%;height:85%;object-position:56% 50%}
+.logos::before{background:linear-gradient(180deg,#141413 22%,rgb(20 20 19/.25) 46%,rgb(12 13 12/.1) 62%,rgb(12 13 12/.9) 84%,#0c0d0c)}
+.logos header{display:flex;justify-content:space-between;align-items:center;padding:0 4px}
+.logos .marca{font-size:21px;letter-spacing:.22em}
+.logos blockquote{margin:0;padding:0 6px;display:grid;gap:14px;text-shadow:0 1px 12px rgb(12 13 12/.8)}
+.logos blockquote p{font-family:var(--serifa);font-size:clamp(28px,8.6vw,38px);line-height:1.16;text-wrap:balance}
+.logos blockquote.longo p{font-size:clamp(24px,7vw,31px);line-height:1.2}
+.logos cite{font-style:normal;font-size:15px;font-weight:600;color:var(--bronze)}
+.lg-pe{margin-top:auto;padding-top:140px;display:grid;gap:16px}
+.lg-pe p{font-size:18px;line-height:1.4}.lg-pe>div:first-child{padding:0 4px}
+.lg-resto{padding-top:24px}
+.lg-editar{display:grid;gap:12px}
+.lg-guardado{padding-top:14px}.lg-guardado>p{font-family:var(--serifa);font-size:20px;line-height:1.3}.lg-guardado .linha{padding:0}

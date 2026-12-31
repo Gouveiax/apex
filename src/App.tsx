@@ -10,15 +10,23 @@ import { EditarFicha } from './telas/fichas/EditarFicha';
 import { Exercicios } from './telas/exercicios/Exercicios';
 import { PaginaExercicio } from './telas/exercicios/PaginaExercicio';
 import { FormExercicio } from './telas/exercicios/FormExercicio';
+import { Logos } from './telas/logos/Logos';
 import { TelaPerfil } from './telas/perfil/TelaPerfil';
 
+const ABAS: [para: string, nome: string, desenho: string][] = [
+  ['/', 'Início', 'M3 10.5 L11 4 L19 10.5 V19 H13.5 V13.5 H8.5 V19 H3 Z'],
+  ['/fichas', 'Fichas', 'M5 3 H17 V19 H5 Z M8.5 7.5 H13.5 M8.5 11 H13.5 M8.5 14.5 H11.5'],
+  ['/exercicios', 'Exercícios', 'M2 11 H20 M5 6.5 V15.5 M8 4.5 V17.5 M14 4.5 V17.5 M17 6.5 V15.5'],
+  ['/logos', 'Logos', 'M11 5.5 C8.5 3.8 5.5 3.6 3 4.2 V17.2 C5.5 16.6 8.5 16.8 11 18.5 C13.5 16.8 16.5 16.6 19 17.2 V4.2 C16.5 3.6 13.5 3.8 11 5.5 Z M11 5.5 V18.5'],
+  ['/perfil', 'Perfil', 'M11 3.7 a3.8 3.8 0 1 1 0 7.6 a3.8 3.8 0 1 1 0 -7.6 M3.5 19 C4 14.8 7 13.4 11 13.4 C15 13.4 18 14.8 18.5 19'],
+];
 function Navegacao() {
   const { pathname } = useLocation();
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
   if (pathname.startsWith('/treino')) return null;
   return (
     <nav className="nav" aria-label="Principal">
-      <NavLink to="/" end>Hoje</NavLink><NavLink to="/fichas">Fichas</NavLink>
-      <NavLink to="/exercicios">Exercícios</NavLink><NavLink to="/perfil">Perfil</NavLink>
+      {ABAS.map(([para, nome, d]) => <NavLink key={para} to={para} end={para === '/'}><svg viewBox="0 0 22 22" aria-hidden="true"><path d={d} /></svg>{nome}</NavLink>)}
     </nav>
   );
 }
@@ -51,6 +59,7 @@ export function App() {
         <Route path="/exercicios" element={<Exercicios />} />
         <Route path="/exercicios/novo" element={<FormExercicio />} />
         <Route path="/exercicios/:id" element={<PaginaExercicio />} />
+        <Route path="/logos" element={<Logos />} />
         <Route path="/perfil" element={<TelaPerfil />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

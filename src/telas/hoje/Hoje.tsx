@@ -4,12 +4,19 @@ import { Link, useNavigate } from 'react-router-dom';
 import { banco, PERFIL_ID } from '../../dados/banco';
 import { ligarSemanaLeve, motivoSemanaLeve, recusarSemanaLeve } from '../../dados/semanaLeve';
 import { ErroTreino, finalizados, fichasTreinaveis, iniciarTreino, itensDaFicha, proximaFicha, treinoAberto, treinosDaSemana, ultimaEvolucao } from '../../dados/treinos';
-import { dataCurta, kg, UNIDADE } from '../../formato';
+import { versiculoDoDia } from '../../dados/logos';
+import { dataCurta, diaLocal, kg, UNIDADE } from '../../formato';
 import type { Id, Nota, Prontidao } from '../../tipos';
+import { BoasVindas } from './BoasVindas';
+import { Cuidados } from './Cuidados';
 import { Triagem, triagemEmDia } from './Triagem';
 import './hoje.css';
 
 const PERGUNTAS: [keyof Prontidao, string][] = [['sono', 'Como você dormiu?'], ['disposicao', 'Como está a disposição?'], ['descanso', 'O corpo está descansado?']];
+
+const DIAS = ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo'];
+/** 0 é segunda-feira. */
+const diaDaSemana = (iso: string) => (new Date(`${diaLocal(iso)}T12:00:00Z`).getUTCDay() + 6) % 7;
 
 export function Hoje() {
   const navegar = useNavigate();
@@ -19,12 +26,13 @@ export function Hoje() {
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState('');
   const dados = useLiveQuery(async () => {
-    const [aberto, fichas, proxima, semana, evolucao, perfil] = await Promise.all([treinoAberto(), fichasTreinaveis(), proximaFicha(), treinosDaSemana(), ultimaEvolucao(), banco.perfil.get(PERFIL_ID)]);
+    const [aberto, fichas, proxima, semana, evolucao, perfil, verso] = await Promise.all([treinoAberto(), fichasTreinaveis(), proximaFicha(), treinosDaSemana(), ultimaEvolucao(), banco.perfil.get(PERFIL_ID), versiculoDoDia()]);
     const listas = new Map(await Promise.all(fichas.map(async (f) => [f.id, await itensDaFicha(f.id)] as const)));
-    return { aberto, fichas, proxima, semana: semana.length, evolucao, meta: perfil?.diasPorSemana ?? 3, listas, triado: triagemEmDia(perfil), leve: motivoSemanaLeve(await finalizados(), perfil) };
+    return { aberto, fichas, proxima, semana, evolucao, verso, nome: perfil?.nome, meta: perfil?.diasPorSemana ?? 3, listas, triado: triagemEmDia(perfil), leve: motivoSemanaLeve(await finalizados(), perfil) };
   });
-  if (!dados) return <main className="tela"><h1>Hoje</h1><p className="apagado">Carregando…</p></main>;
-  const { aberto, fichas, proxima, semana, evolucao, meta, listas, triado, leve } = dados;
+  if (!dados) return <main className="tela"><p className="apagado">Carregando…</p></main>;
+  const { aberto, fichas, proxima, semana, evolucao, verso, nome, meta, listas, triado, leve } = dados;
+  if (nome === undefined) return <BoasVindas />;
   const ficha = fichas.find((f) => f.id === escolhida) ?? proxima;
 
   const iniciar = async (prontidao: Prontidao | null) => {
@@ -49,35 +57,55 @@ export function Hoje() {
             <div className="notas">{([1, 2, 3, 4, 5] as Nota[]).map((n) => <button key={n} className="opcao numero" aria-pressed={notas[campo] === n} onClick={() => setNotas({ ...notas, [campo]: n })}>{n}</button>)}</div>
           </div>
         ))}
+        <Cuidados fichaId={ficha.id} />
         {aviso}
         <button className="botao principal largo" disabled={ocupado || !sono || !disposicao || !descanso} onClick={() => sono && disposicao && descanso && iniciar({ sono, disposicao, descanso })}>Começar treino</button>
         <div className="dupla"><button className="botao" onClick={() => setPerguntando(false)}>Voltar</button><button className="botao" disabled={ocupado} onClick={() => iniciar(null)}>Pular</button></div>
       </main>
     );
   }
+  const hora = Number(new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo', hour: 'numeric', hourCycle: 'h23' }));
+  const itens = ficha ? listas.get(ficha.id) ?? [] : [];
+  const minutos = Math.round(itens.reduce((n, { item, exercicio }) => n + item.series * (item.descansoSeg + (exercicio.porLado ? 80 : 40)), 0) / 60);
   return (
-    <main className="tela">
-      <h1>Hoje</h1>
-      {aberto ? (
-        <section className="do-dia"><p className="apagado">Treino em andamento, iniciado em {dataCurta(aberto.inicio)}</p><h2>{aberto.nome}</h2>
-          <p>{aberto.itens.filter((i) => i.situacao !== 'pendente').length} de {aberto.itens.length} exercícios encerrados</p>
-          <Link className="botao principal largo" to={`/treino/${aberto.id}`}>Continuar treino</Link>
-        </section>
-      ) : ficha ? (
-        <>
-        {leve && <section className="do-dia"><h2>Que tal uma semana leve?</h2><p>{leve} Por 7 dias, você mantém a carga e faz cerca de metade das séries.</p>
-          <div className="dupla"><button className="botao" onClick={() => ligarSemanaLeve(true)}>Aceitar</button><button className="botao" onClick={() => recusarSemanaLeve()}>Agora não</button></div></section>}
-        <section className="do-dia"><p className="apagado">Treino do dia</p><h2>{ficha.nome}</h2>
-          {fichas.length > 1 && <div className="opcoes" role="group" aria-label="Escolher ficha">{fichas.map((f) => <button key={f.id} className="opcao" aria-pressed={f.id === ficha.id} onClick={() => setEscolhida(f.id)}>{f.nome}</button>)}</div>}
-          <button className="botao principal largo" onClick={() => { setNotas({}); setPerguntando(true); window.scrollTo(0, 0); }}>Começar</button>
-          <ul className="lista">{listas.get(ficha.id)?.map(({ item, exercicio }) => <li key={item.id} className="linha"><span>{exercicio.nome}</span><span className="numero apagado">{item.series} × {item.alvoMin === item.alvoMax ? item.alvoMin : `${item.alvoMin}-${item.alvoMax}`} {UNIDADE[exercicio.tipo]}</span></li>)}</ul>
-        </section>
-        </>
-      ) : (
-        <section className="do-dia"><h2>Monte sua primeira ficha</h2><p className="apagado">A ficha diz quais exercícios fazer em cada treino.</p><Link className="botao principal largo" to="/fichas">Ir para Fichas</Link></section>
-      )}
-      <section><p className="semana"><strong className="numero">{semana}<span className="apagado"> de {meta}</span></strong> {semana === 1 ? 'treino' : 'treinos'} nesta semana</p></section>
-      {evolucao && <section className="evolucao"><p className="apagado">Última evolução, {dataCurta(evolucao.data)}</p><p><strong>{evolucao.nome}</strong></p><p className="bronze numero">{kg(evolucao.de)} para {kg(evolucao.para)}</p></section>}
+    <main>
+      <section className="capa noite inicio">
+        <img src="/fotos/atleta.jpg" alt="" />
+        <header><div><strong className="marca">APEX</strong><p className="lema">AD SUMMA PER DISCIPLINAM</p></div>
+          <p className="pequeno">{hora < 5 || hora >= 18 ? 'Boa noite' : hora < 12 ? 'Bom dia' : 'Boa tarde'}{nome && `, ${nome}`}</p></header>
+        <Link className={`verso ${verso.texto.length > 90 ? 'longo' : ''}`} to="/logos"><p>{verso.texto}</p><span>{verso.referencia}</span></Link>
+        <div className="treino-dia">
+          {aberto ? <>
+            <p className="apagado pequeno">Em andamento, {aberto.itens.filter((i) => i.situacao !== 'pendente').length} de {aberto.itens.length} exercícios encerrados</p>
+            <h1>{aberto.nome}</h1>
+            <Link className="botao principal largo" to={`/treino/${aberto.id}`}>Continuar treino</Link>
+          </> : ficha ? <>
+            <h1>{ficha.nome}</h1>
+            <p className="apagado pequeno">{itens.length} {itens.length === 1 ? 'exercício' : 'exercícios'}, cerca de {minutos} min</p>
+            <button className="botao principal largo" onClick={() => { setNotas({}); setPerguntando(true); window.scrollTo(0, 0); }}>Iniciar treino</button>
+          </> : <>
+            <h1>Monte seu treino</h1>
+            <p className="apagado pequeno">A ficha diz quais exercícios fazer em cada dia.</p>
+            <Link className="botao principal largo" to="/fichas">Criar ficha</Link>
+          </>}
+        </div>
+      </section>
+      <div className="tela inicio-resto">
+        {!aberto && ficha && <Cuidados key={ficha.id} fichaId={ficha.id} />}
+        <section className="painel semana"><div><h2 className="apagado">Treinos na semana</h2><p className="grandao">{semana.length}<span className="apagado"> de {meta}</span></p></div>
+          <ol aria-label="Dias da semana">{['S', 'T', 'Q', 'Q', 'S', 'S', 'D'].map((d, n) => {
+            const treinou = semana.some((t) => diaDaSemana(t.inicio) === n), hoje = diaDaSemana(new Date().toISOString()) === n;
+            return <li key={n} className={`${treinou ? 'feito' : ''} ${hoje ? 'hoje' : ''}`} aria-label={`${DIAS[n]}${treinou ? ', treinou' : ''}`}>{d}</li>;
+          })}</ol></section>
+        {evolucao && <section className="painel"><h2 className="apagado">Última evolução, {dataCurta(evolucao.data)}</h2><p>{evolucao.nome}</p><p className="bronze grandao">{kg(evolucao.de)} para {kg(evolucao.para)}</p></section>}
+        {!aberto && ficha && <>
+          {leve && <section className="painel cuidado"><h2>Que tal uma semana leve?</h2><p className="pequeno">{leve} Por 7 dias, você mantém a carga e faz cerca de metade das séries.</p>
+            <div className="dupla"><button className="botao" onClick={() => ligarSemanaLeve(true)}>Aceitar</button><button className="botao" onClick={() => recusarSemanaLeve()}>Agora não</button></div></section>}
+          <section><h2>Exercícios de hoje</h2>
+            {fichas.length > 1 && <div className="opcoes escolha" role="group" aria-label="Escolher ficha">{fichas.map((f) => <button key={f.id} className="opcao" aria-pressed={f.id === ficha.id} onClick={() => setEscolhida(f.id)}>{f.nome}</button>)}</div>}
+            <ul className="lista">{itens.map(({ item, exercicio }) => <li key={item.id}><Link className="linha" to={`/exercicios/${exercicio.id}`}><span>{exercicio.nome}</span><span className="numero apagado">{item.series} × {item.alvoMin === item.alvoMax ? item.alvoMin : `${item.alvoMin}-${item.alvoMax}`} {UNIDADE[exercicio.tipo]}</span></Link></li>)}</ul></section>
+        </>}
+      </div>
     </main>
   );
 }
