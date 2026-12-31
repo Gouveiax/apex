@@ -6,6 +6,7 @@ import { banco, PERFIL_ID } from './dados/banco';
 import { Hoje } from './telas/hoje/Hoje';
 import { ModoTreino } from './telas/treino/ModoTreino';
 import { Fichas } from './telas/fichas/Fichas';
+import { ColarTreino } from './telas/fichas/ColarTreino';
 import { EditarFicha } from './telas/fichas/EditarFicha';
 import { Exercicios } from './telas/exercicios/Exercicios';
 import { PaginaExercicio } from './telas/exercicios/PaginaExercicio';
@@ -55,6 +56,7 @@ export function App() {
         <Route path="/" element={<Hoje />} />
         <Route path="/treino/:id" element={<ModoTreino />} />
         <Route path="/fichas" element={<Fichas />} />
+        <Route path="/fichas/colar" element={<ColarTreino />} />
         <Route path="/fichas/:id" element={<EditarFicha />} />
         <Route path="/exercicios" element={<Exercicios />} />
         <Route path="/exercicios/novo" element={<FormExercicio />} />

@@ -36,6 +36,7 @@ export function Fichas() {
         <div className="fi-pilha">
           <p className="apagado">Você ainda não tem fichas.</p>
           <button type="button" className="botao principal" onClick={() => uma(async () => setResultado(await criarFichasIniciais()))}>Usar ficha de 3 dias</button>
+          <Link className="botao" to="/fichas/colar">Colar meu treino</Link>
           <button type="button" className="botao" onClick={criarDoZero}>Criar do zero</button>
         </div>
       ) : (
@@ -49,7 +50,8 @@ export function Fichas() {
                 <button type="button" className="botao simples perigo" onClick={() => { if (confirm(`Excluir a ficha "${f.nome}"?`)) void uma(() => excluirFicha(f.id)); }}>Excluir</button>
               </div>
             </li>))}</ul>
-          <button type="button" className="botao principal" onClick={criarDoZero}>Nova ficha</button>
+          <Link className="botao principal" to="/fichas/colar">Colar treino</Link>
+          <button type="button" className="botao" onClick={criarDoZero}>Criar ficha do zero</button>
         </>
       )}
     </main>
