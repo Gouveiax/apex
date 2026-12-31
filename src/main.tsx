@@ -3,7 +3,8 @@ import { App } from './App';
 import { iniciarConta } from './dados/conta';
 import { iniciarDados } from './dados/iniciar';
 import '@fontsource-variable/libre-franklin/wght.css';
-import '@fontsource-variable/besley/wght.css';
+import '@fontsource/im-fell-double-pica/latin-400.css';
+import '@fontsource/im-fell-dw-pica/latin-400.css';
 import './estilo.css';
 
 const raiz = createRoot(document.getElementById('raiz')!);

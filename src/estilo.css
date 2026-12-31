@@ -1,10 +1,14 @@
+/* Na IM Fell o 1 parece I e o 0 parece o. Os algarismos vêm da EB Garamond, do mesmo estilo, para a carga não ser lida errada. */
+@font-face{font-family:Algarismos;src:url('../node_modules/@fontsource-variable/eb-garamond/files/eb-garamond-latin-wght-normal.woff2') format('woff2');font-weight:400 800;font-display:swap;unicode-range:U+30-39}
 :root,.noite{--fundo:#12181a;--superficie:#232c2e;--alto:#1c2426;--baixo:#0d1214;--linha:#3a4547;--texto:#fbf6ea;--apagado:#b5bdba;--feito:#ffcf6b;--bronze:#ffcf6b;--acao:#ffcf6b;--sobre-acao:#14191a;--alerta:#ff9f87;color-scheme:dark}
-:root{--tinta:#14191a;--ouro:#ffcf6b;--e1:4px;--e2:8px;--e3:16px;--e4:24px;--e5:40px;--toque:52px;--raio:12px;--titulo:"Besley Variable",Georgia,serif;font-family:"Libre Franklin Variable",system-ui,sans-serif}
+:root{--tinta:#14191a;--ouro:#ffcf6b;--e1:4px;--e2:8px;--e3:16px;--e4:24px;--e5:40px;--toque:52px;--raio:12px;--titulo:Algarismos,"IM Fell Double Pica",Georgia,serif;--leitura:Algarismos,"IM Fell DW Pica",Georgia,serif;font-family:"Libre Franklin Variable",system-ui,sans-serif}
 [data-tema=claro]{--fundo:#fffdf7;--superficie:#eeebdf;--alto:#f6f3e8;--baixo:#fffdf7;--linha:#cfcbbb;--texto:#18201f;--apagado:#59635f;--feito:#e8ae35;--bronze:#7a5412;--acao:#18201f;--sobre-acao:#fffdf7;--alerta:#a83218;color-scheme:light}
 *{box-sizing:border-box}
+/* As fontes de título só têm um peso: nada de negrito fabricado. */
+html{font-synthesis:none}
 body{margin:0;background:var(--fundo);color:var(--texto);font-size:16px;line-height:1.5;-webkit-tap-highlight-color:transparent}
 .noite{background:var(--fundo);color:var(--texto)}
-h1,h2,h3,p{margin:0}h1,.titulo{font-family:var(--titulo);font-size:36px;line-height:1.06;font-weight:800;letter-spacing:-.02em;overflow-wrap:anywhere;text-wrap:balance}h2{font-size:18px;line-height:1.3;font-weight:700}h3{font-size:16px;font-weight:700}
+h1,h2,h3,p{margin:0}h1,.titulo{font-family:var(--titulo);font-size:46px;line-height:.98;font-weight:400;letter-spacing:-.01em;overflow-wrap:anywhere;text-wrap:balance}h2{font-size:18px;line-height:1.3;font-weight:700}h3{font-size:16px;font-weight:700}
 a{color:inherit}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation}
@@ -22,7 +26,7 @@ button:disabled{opacity:.45;cursor:default}
 .campo input,.campo select,.campo textarea{width:100%;min-height:var(--toque);padding:var(--e2) 12px;background:var(--superficie);border:1px solid var(--linha);border-radius:10px}
 .lista{list-style:none;margin:0;padding:0}.lista>li{border-top:1px solid var(--linha)}.lista>li:first-child{border-top:0}
 .linha{min-height:60px;padding:12px 0;display:flex;align-items:center;justify-content:space-between;gap:var(--e3);text-decoration:none;width:100%}
-.apagado{color:var(--apagado)}.pequeno{font-size:14px;line-height:1.45}.numero{font-family:var(--titulo);font-variant-numeric:lining-nums;font-weight:700}.grandao{font-family:var(--titulo);font-size:32px;line-height:1.1;font-weight:800;letter-spacing:-.02em;font-variant-numeric:lining-nums}.bronze{color:var(--bronze)}.alerta{color:var(--alerta)}
+.apagado{color:var(--apagado)}.pequeno{font-size:14px;line-height:1.45}.numero{font-family:var(--titulo);font-weight:600;font-variant-numeric:lining-nums tabular-nums;font-size:1.25em;line-height:1.2}.grandao{font-family:var(--titulo);font-size:40px;line-height:1.05;font-weight:600;font-variant-numeric:lining-nums}.bronze{color:var(--bronze)}.alerta{color:var(--alerta)}
 .opcoes{display:flex;flex-wrap:wrap;gap:var(--e2)}
 .opcao{min-height:48px;min-width:48px;padding:0 14px}
 .opcao[aria-pressed=true],.botao[aria-pressed=true]{background:var(--texto);color:var(--fundo);font-weight:700}
@@ -32,7 +36,7 @@ button:disabled{opacity:.45;cursor:default}
 .nav a.active{color:var(--bronze);font-weight:700}
 .nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .falha{position:fixed;inset:0 0 auto;z-index:20;padding:calc(12px + env(safe-area-inset-top)) var(--e3) 12px;background:var(--superficie);border-bottom:3px solid var(--alerta);display:flex;align-items:center;gap:12px}
-.marca{font-family:var(--titulo);font-size:26px;line-height:1;font-weight:900;letter-spacing:.02em}
+.marca{font-family:var(--titulo);font-size:34px;line-height:1;font-weight:400;letter-spacing:.09em}
 .lema{font-size:11px;line-height:1.4;font-weight:600;letter-spacing:.09em;color:var(--bronze)}
 @media (prefers-reduced-motion:reduce){.botao:active,.opcao:active,.ajuste>button:active{transform:none}}
 .falha.nova{border-color:var(--bronze);justify-content:space-between}

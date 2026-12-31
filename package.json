@@ -13,8 +13,10 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@fontsource-variable/besley": "^6.0.1",
+    "@fontsource-variable/eb-garamond": "^6.0.2",
     "@fontsource-variable/libre-franklin": "^6.0.2",
+    "@fontsource/im-fell-double-pica": "^6.0.1",
+    "@fontsource/im-fell-dw-pica": "^6.0.0",
     "@supabase/supabase-js": "^2.121.0",
     "dexie": "^4.4.7",
     "dexie-react-hooks": "^4.4.0",

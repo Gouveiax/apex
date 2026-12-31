@@ -1,15 +1,15 @@
 .lg-pagina{max-width:640px;margin:0 auto;padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 .lg-pagina>header{display:flex;justify-content:space-between;align-items:center;min-height:64px;padding:calc(8px + env(safe-area-inset-top)) 18px 8px}
-.lg-pagina>header strong{font:800 20px/1.2 var(--titulo)}
+.lg-pagina>header strong{font:400 27px/1.2 var(--titulo)}
 .lg-gravura{margin:0;background:var(--baixo)}.lg-gravura img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
 .lg-texto{padding:20px 18px 0;display:grid;gap:14px;font-size:17px}
-.lg-texto h1{font-size:clamp(28px,8.4vw,36px)}
-.lg-texto blockquote{margin:0;display:grid;gap:8px}.lg-texto blockquote p{font:430 20px/1.42 var(--titulo)}
+.lg-texto h1{font-size:clamp(36px,11.4vw,48px)}
+.lg-texto blockquote{margin:0;display:grid;gap:8px}.lg-texto blockquote p{font:400 24px/1.32 var(--leitura)}
 .lg-texto cite{font-style:normal;font-size:14px;font-weight:700;color:var(--bronze)}
 .lg-reflexao{padding:28px 18px 0;display:grid;gap:14px;font-size:18px;line-height:1.6}
 .lg-silencio,.lg-oracao{padding:0 18px;margin-top:36px;display:grid;gap:8px}
 .lg-silencio h2,.lg-oracao h2{font-size:15px;color:var(--bronze)}
-.lg-silencio p,.lg-oracao p{font:430 20px/1.5 var(--titulo)}
+.lg-silencio p,.lg-oracao p{font:400 23px/1.4 var(--leitura)}
 .lg-acoes{padding:40px 18px 0;display:grid;gap:20px}
 .lg-guardado{display:flex;align-items:center;justify-content:space-between;gap:12px}.lg-guardado>button:first-child{flex:1;min-width:0;min-height:64px;padding:10px 0;border:0;background:none;text-align:left;display:grid;gap:2px}
-.lg-guardado strong{font-family:var(--titulo);font-size:17px;line-height:1.25}
+.lg-guardado strong{font-family:var(--titulo);font-weight:400;font-size:22px;line-height:1.25}

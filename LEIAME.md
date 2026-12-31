@@ -42,7 +42,7 @@ Use sempre o mesmo endereço: os dados ficam presos a ele. Sem conta, baixe uma 
 - Versículos: [Bíblia Livre](https://github.com/blivre/BibliaLivre), versão do texto crítico, © Diego Santos, Mario Sérgio e Marco Teles, licença [CC BY 3.0 BR](https://creativecommons.org/licenses/by/3.0/br/). Extraídos por `desenhos/biblia.py`. O crédito na aba Logos precisa continuar. Os devocionais foram escritos para o APEX.
 - Gravuras (`public/gravuras`): Gustave Doré, 1866, domínio público, da coleção [notes-bible-plates](https://github.com/yzydotexe/notes-bible-plates). Foram recortadas e tingidas.
 - Desenhos dos exercícios (`public/exercicios`): do [Workout Guide](https://github.com/bryllim/workout-guide), de Bryl Lim, com parte derivada do [Everkinetic](https://github.com/everkinetic/data), licença [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Foram recortados e reduzidos por `desenhos/importar.py`. Os esquemas de linha simples, de `desenhos/esquemas.py`, são do APEX e seguem a mesma licença. O crédito na página do exercício precisa continuar. Cada desenho novo deve ser conferido com o texto antes de entrar.
-- Fontes: Besley e Libre Franklin, licença OFL.
+- Fontes: IM Fell Double Pica, IM Fell DW Pica (de Igino Marini), EB Garamond (só os algarismos) e Libre Franklin, licença OFL.
 
 ## Nomes antigos no código
 

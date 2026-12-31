@@ -3,7 +3,7 @@
 .gravura header{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:calc(20px + env(safe-area-inset-top)) 18px 34px;background:linear-gradient(180deg,rgb(13 18 20/.9),rgb(13 18 20/.62) 60%,rgb(13 18 20/0))}
 .gravura .lema{margin-top:7px}.gravura header>p{padding-top:3px;text-align:right}
 .treino-dia{display:grid;gap:12px;padding:20px 18px 0}
-.treino-dia h1{font-size:clamp(30px,9.4vw,40px)}
+.treino-dia h1{font-size:clamp(38px,12vw,50px)}
 .inicio-resto{padding-top:18px;gap:14px}.inicio-resto section>h2.apagado{font-size:14px;font-weight:500}
 .inicio-resto>section:not(.painel){margin-top:10px}
 .cuidado{display:grid;gap:10px;justify-items:start}.cuidado .dupla{width:100%}
@@ -16,4 +16,4 @@
 .prontidao{gap:16px}.prontidao h2{margin-bottom:var(--e2)}
 .notas{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--e2)}.notas .opcao{padding:0;min-height:var(--toque);font-size:19px}
 .bv section{display:grid;gap:10px}
-.notas .opcao,.semana li{font-family:var(--titulo)}
+.notas .opcao{font:600 26px/1 var(--titulo)}
