@@ -9,11 +9,6 @@
 .ex-grupo legend{font-weight:700;padding:0 var(--e2) 0 0}
 .ex-check{min-height:48px;display:flex;align-items:center;gap:var(--e3)}
 .ex-check input{width:24px;height:24px;accent-color:var(--acao)}
-.ex-capa{min-height:330px;padding:calc(16px + env(safe-area-inset-top)) 18px 0;justify-content:space-between}
-.ex-capa>img{inset:0;height:100%}.ex-capa.halter>img{object-position:50% 12%}.ex-capa.barra>img{object-position:78% 50%}.ex-capa.atleta>img{object-position:50% 30%}
-.ex-capa::before{background:linear-gradient(180deg,rgb(12 13 12/.1) 30%,rgb(12 13 12/.8) 72%,#0c0d0c)}
-.ex-capa header{display:grid;gap:10px;padding:0 4px 16px}.ex-capa h1{font-size:clamp(46px,15vw,66px);line-height:.88}
-.ex-voltar{align-self:flex-start;min-height:46px}
-.ex-resto{padding-top:18px}
+.ex-topo{display:grid;gap:14px}.ex-topo header{display:grid;gap:8px}
 .ex-secao h2{font-size:20px}
 .mapa-corpo{--mc-base:color-mix(in srgb,var(--fundo) 72%,var(--texto));--mc-medio:#8d6d37;width:100%;max-height:270px}

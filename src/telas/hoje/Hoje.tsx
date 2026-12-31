@@ -9,6 +9,7 @@ import { dataCurta, diaLocal, kg, UNIDADE } from '../../formato';
 import type { Id, Nota, Prontidao } from '../../tipos';
 import { BoasVindas } from './BoasVindas';
 import { Cuidados } from './Cuidados';
+import { AntesDoTreino } from '../logos/AntesDoTreino';
 import { Triagem, triagemEmDia } from './Triagem';
 import './hoje.css';
 
@@ -18,10 +19,18 @@ const DIAS = ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domi
 /** 0 é segunda-feira. */
 const diaDaSemana = (iso: string) => (new Date(`${diaLocal(iso)}T12:00:00Z`).getUTCDay() + 6) % 7;
 
+/** Tempo longo em minutos: "20 min", não "1200 s". */
+const alvo = (min: number, max: number, unidade: string) => {
+  const emMin = unidade === 's' && min >= 120 && min % 60 === 0 && max % 60 === 0, d = emMin ? 60 : 1;
+  return `${min === max ? min / d : `${min / d}-${max / d}`} ${emMin ? 'min' : unidade}`;
+};
+
 export function Hoje() {
   const navegar = useNavigate();
   const [escolhida, setEscolhida] = useState<Id | null>(null);
   const [perguntando, setPerguntando] = useState(false);
+  /** Resposta de prontidão já dada; enquanto existe, o devocional está na tela. */
+  const [leitura, setLeitura] = useState<{ prontidao: Prontidao | null } | null>(null);
   const [notas, setNotas] = useState<Partial<Prontidao>>({});
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState('');
@@ -44,9 +53,11 @@ export function Hoje() {
       setOcupado(false);
     }
   };
+  const ler = (prontidao: Prontidao | null) => { setLeitura({ prontidao }); window.scrollTo(0, 0); };
   const aviso = erro && <p className="alerta" role="alert">{erro}</p>;
 
   if (perguntando && !triado && !aberto) return <Triagem aoConcluir={() => window.scrollTo(0, 0)} aoVoltar={() => { setPerguntando(false); window.scrollTo(0, 0); }} />;
+  if (leitura && ficha && !aberto) return <AntesDoTreino devocional={verso} ocupado={ocupado} erro={erro} aoComecar={() => iniciar(leitura.prontidao)} aoVoltar={() => { setLeitura(null); setErro(''); window.scrollTo(0, 0); }} />;
   if (perguntando && ficha && !aberto) {
     const { sono, disposicao, descanso } = notas;
     return (
@@ -59,8 +70,8 @@ export function Hoje() {
         ))}
         <Cuidados fichaId={ficha.id} />
         {aviso}
-        <button className="botao principal largo" disabled={ocupado || !sono || !disposicao || !descanso} onClick={() => sono && disposicao && descanso && iniciar({ sono, disposicao, descanso })}>Começar treino</button>
-        <div className="dupla"><button className="botao" onClick={() => setPerguntando(false)}>Voltar</button><button className="botao" disabled={ocupado} onClick={() => iniciar(null)}>Pular</button></div>
+        <button className="botao principal largo" disabled={ocupado || !sono || !disposicao || !descanso} onClick={() => sono && disposicao && descanso && ler({ sono, disposicao, descanso })}>Continuar</button>
+        <div className="dupla"><button className="botao" onClick={() => setPerguntando(false)}>Voltar</button><button className="botao" disabled={ocupado} onClick={() => ler(null)}>Pular</button></div>
       </main>
     );
   }
@@ -69,11 +80,10 @@ export function Hoje() {
   const minutos = Math.round(itens.reduce((n, { item, exercicio }) => n + item.series * (item.descansoSeg + (exercicio.porLado ? 80 : 40)), 0) / 60);
   return (
     <main>
-      <section className="capa noite inicio">
-        <img src={`${import.meta.env.BASE_URL}fotos/atleta.jpg`} alt="" />
-        <header><div><strong className="marca">APEX</strong><p className="lema">AD SUMMA PER DISCIPLINAM</p></div>
-          <p className="pequeno">{hora < 5 || hora >= 18 ? 'Boa noite' : hora < 12 ? 'Bom dia' : 'Boa tarde'}{nome && `, ${nome}`}</p></header>
-        <Link className={`verso ${verso.texto.length > 90 ? 'longo' : ''}`} to="/logos"><p>{verso.texto}</p><span>{verso.referencia}</span></Link>
+      <section className="inicio">
+        <div className="gravura noite"><img src={`${import.meta.env.BASE_URL}gravuras/inicio.webp`} alt="Sansão sobe o monte carregando os portões de Gaza. Gravura de Gustave Doré." />
+          <header><div><strong className="marca">APEX</strong><p className="lema">AD SUMMA PER DISCIPLINAM</p></div>
+            <p className="pequeno">{hora < 5 || hora >= 18 ? 'Boa noite' : hora < 12 ? 'Bom dia' : 'Boa tarde'}{nome && `, ${nome}`}</p></header></div>
         <div className="treino-dia">
           {aberto ? <>
             <p className="apagado pequeno">Em andamento, {aberto.itens.filter((i) => i.situacao !== 'pendente').length} de {aberto.itens.length} exercícios encerrados</p>
@@ -97,13 +107,14 @@ export function Hoje() {
             const treinou = semana.some((t) => diaDaSemana(t.inicio) === n), hoje = diaDaSemana(new Date().toISOString()) === n;
             return <li key={n} className={`${treinou ? 'feito' : ''} ${hoje ? 'hoje' : ''}`} aria-label={`${DIAS[n]}${treinou ? ', treinou' : ''}`}>{d}</li>;
           })}</ol></section>
+        <Link className="painel hoje-logos" to="/logos"><span className="apagado pequeno">Devocional de hoje</span><strong>{verso.titulo}</strong><span className="bronze pequeno">{verso.referencia}</span></Link>
         {evolucao && <section className="painel"><h2 className="apagado">Última evolução, {dataCurta(evolucao.data)}</h2><p>{evolucao.nome}</p><p className="bronze grandao">{kg(evolucao.de)} para {kg(evolucao.para)}</p></section>}
         {!aberto && ficha && <>
           {leve && <section className="painel cuidado"><h2>Que tal uma semana leve?</h2><p className="pequeno">{leve} Por 7 dias, você mantém a carga e faz cerca de metade das séries.</p>
             <div className="dupla"><button className="botao" onClick={() => ligarSemanaLeve(true)}>Aceitar</button><button className="botao" onClick={() => recusarSemanaLeve()}>Agora não</button></div></section>}
           <section><h2>Exercícios de hoje</h2>
             {fichas.length > 1 && <div className="opcoes escolha" role="group" aria-label="Escolher ficha">{fichas.map((f) => <button key={f.id} className="opcao" aria-pressed={f.id === ficha.id} onClick={() => setEscolhida(f.id)}>{f.nome}</button>)}</div>}
-            <ul className="lista">{itens.map(({ item, exercicio }) => <li key={item.id}><Link className="linha" to={`/exercicios/${exercicio.id}`}><span>{exercicio.nome}</span><span className="numero apagado">{item.series} × {item.alvoMin === item.alvoMax ? item.alvoMin : `${item.alvoMin}-${item.alvoMax}`} {UNIDADE[exercicio.tipo]}</span></Link></li>)}</ul></section>
+            <ul className="lista">{itens.map(({ item, exercicio }) => <li key={item.id}><Link className="linha" to={`/exercicios/${exercicio.id}`}><span>{exercicio.nome}</span><span className="numero apagado">{item.series} × {alvo(item.alvoMin, item.alvoMax, UNIDADE[exercicio.tipo])}</span></Link></li>)}</ul></section>
         </>}
       </div>
     </main>

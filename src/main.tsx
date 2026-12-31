@@ -2,8 +2,8 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { iniciarConta } from './dados/conta';
 import { iniciarDados } from './dados/iniciar';
-import '@fontsource-variable/archivo/wdth.css';
-import '@fontsource-variable/newsreader/opsz.css';
+import '@fontsource-variable/libre-franklin/wght.css';
+import '@fontsource-variable/besley/wght.css';
 import './estilo.css';
 
 const raiz = createRoot(document.getElementById('raiz')!);

@@ -1,8 +1,8 @@
 .demo{display:grid;gap:var(--e2);min-width:0}
-.demo-palco.noite{position:relative;aspect-ratio:1;max-height:62vh;width:100%;background:#161815;border-radius:14px;overflow:hidden}
+.demo-palco.noite{position:relative;aspect-ratio:1;max-height:62vh;width:100%;background:#1c2426;border-radius:14px;overflow:hidden}
 .demo-palco img{position:absolute;inset:4%;width:92%;height:92%;object-fit:contain;opacity:0;transition:opacity .25s}.demo-palco img.ativo{opacity:1}
 .demo-botoes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--e2)}
 .demo-credito{font-size:12px;line-height:1.5}
-.ex-mini{flex:none;width:60px;height:60px;border-radius:10px;background:#161815;padding:4px}.ex-mini img{width:100%;height:100%;object-fit:contain;display:block}
+.ex-mini{flex:none;width:60px;height:60px;border-radius:10px;background:#1c2426;padding:4px}.ex-mini img{width:100%;height:100%;object-fit:contain;display:block}
 .ex-nome{flex:1;min-width:0}
 @media (prefers-reduced-motion:reduce){.demo-palco img{transition:none}}

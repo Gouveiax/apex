@@ -35,15 +35,11 @@ export function PaginaExercicio() {
     navegar('/exercicios', { replace: true });
   }
   const nomes = <T extends string>(l: T[], r: Record<T, string>) => l.map((x) => r[x]).join(', ');
-  // Foto só de ambiente: nunca mostra a execução.
-  const foto = e.equipamentos.some((q) => q === 'halteres' || q === 'kettlebell') ? 'halter' : e.equipamentos.some((q) => q === 'barra' || q === 'barra-hexagonal') ? 'barra' : 'atleta';
   const atencao = musculosDeAtencao(e, perfil), limitacao = impedimento(e, perfil) === 'limitação';
   return (
-    <main>
-      <section className={`capa noite ex-capa ${foto}`}><img src={`${import.meta.env.BASE_URL}fotos/${foto}.jpg`} alt="" />
-        <button type="button" className="botao ex-voltar" onClick={() => (window.history.state?.idx > 0 ? navegar(-1) : navegar('/exercicios'))}>Voltar</button>
-        <header><h1>{e.nome}</h1><p className="pequeno">{e.nomeEn && <span lang="en">{e.nomeEn}. </span>}{NIVEIS[e.nivel]}.</p></header></section>
-      <div className="tela ex-resto">
+    <main className="tela">
+      <div className="ex-topo"><button type="button" className="botao ex-voltar" onClick={() => (window.history.state?.idx > 0 ? navegar(-1) : navegar('/exercicios'))}>Voltar</button>
+        <header><h1>{e.nome}</h1><p className="apagado pequeno">{e.nomeEn && <span lang="en">{e.nomeEn}. </span>}{NIVEIS[e.nivel]}.</p></header></div>
       {(atencao.length > 0 || limitacao) && <section className="painel ex-secao">
         <h2 className={limitacao ? 'alerta' : 'bronze'}>{limitacao ? 'Força uma limitação do seu perfil' : `Cuidado com ${nomes(atencao, MUSCULOS).toLowerCase()}`}</h2>
         <p>{limitacao ? 'Prefira um dos substitutos no fim da página.' : 'Este exercício usa bastante esse músculo. Comece leve e pare se sentir dor ou fisgada.'}</p></section>}
@@ -70,7 +66,6 @@ export function PaginaExercicio() {
         {substitutos.map((s) => <li key={s.id}><Link className="linha" to={`/exercicios/${s.id}`}>{s.nome}</Link></li>)}
       </ul></Secao>}
       {e.personalizado && <button type="button" className="botao perigo" onClick={apagar}>Excluir exercício</button>}
-      </div>
     </main>
   );
 }
