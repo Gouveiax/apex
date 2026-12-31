@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Demonstracao } from '../../componentes/Demonstracao';
 import { MapaCorpo } from '../../componentes/MapaCorpo';
 import { ativos, banco, PERFIL_ID } from '../../dados/banco';
+import { comInstrucoes } from '../../dados/demonstracoes';
 import { excluirExercicio, impedimento, musculosDeAtencao } from '../../dados/fichas';
 import { EQUIPAMENTOS, kg, MUSCULOS, PADROES, REGIOES } from '../../formato';
 import './exercicios.css';
@@ -18,7 +20,7 @@ export function PaginaExercicio() {
   const { id = '' } = useParams();
   const navegar = useNavigate();
   const dados = useLiveQuery(async () => {
-    const e = await banco.exercicios.get(id);
+    const gravado = await banco.exercicios.get(id), e = gravado && comInstrucoes(gravado);
     if (!e || e.excluidoEm) return { id, e: null, substitutos: [], perfil: undefined };
     const substitutos = ativos((await banco.exercicios.bulkGet(e.substitutos)).filter((s) => !!s));
     return { id, e, substitutos, perfil: await banco.perfil.get(PERFIL_ID) };
@@ -45,6 +47,7 @@ export function PaginaExercicio() {
       {(atencao.length > 0 || limitacao) && <section className="painel ex-secao">
         <h2 className={limitacao ? 'alerta' : 'bronze'}>{limitacao ? 'Força uma limitação do seu perfil' : `Cuidado com ${nomes(atencao, MUSCULOS).toLowerCase()}`}</h2>
         <p>{limitacao ? 'Prefira um dos substitutos no fim da página.' : 'Este exercício usa bastante esse músculo. Comece leve e pare se sentir dor ou fisgada.'}</p></section>}
+      <Demonstracao exercicio={e} />
       <MapaCorpo principais={e.musculosPrincipais} secundarios={e.musculosSecundarios} />
       <dl className="ex-ficha">
         <dt>Movimento</dt><dd>{PADROES[e.padrao]}</dd>

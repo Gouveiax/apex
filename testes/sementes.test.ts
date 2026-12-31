@@ -5,8 +5,8 @@ const OBRIGATORIOS = ['agachamento-goblet', 'supino-reto', 'remada-baixa', 'farm
 const lista = Object.entries(EXERCICIOS_INICIAIS);
 
 describe('exercícios iniciais', () => {
-  it('tem os 41 da seção 8 e os IDs obrigatórios', () => {
-    expect(lista).toHaveLength(41);
+  it('tem os 41 da seção 8, os 11 de academia e os IDs obrigatórios', () => {
+    expect(lista).toHaveLength(52);
     for (const id of OBRIGATORIOS) expect(EXERCICIOS_INICIAIS).toHaveProperty(id);
   });
 

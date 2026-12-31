@@ -66,12 +66,22 @@ const palavras = (s: string) => semAcento(s).replace(/[^a-z0-9]+/g, ' ').trim().
 const APELIDOS: Record<string, Id> = {
   supino: 'supino-reto', agachamento: 'agachamento-livre', terra: 'levantamento-terra', deadlift: 'levantamento-terra', stiff: 'terra-romeno', rdl: 'terra-romeno',
   'puxada alta': 'puxada-frente', 'puxada frontal': 'puxada-frente', 'puxador frente': 'puxada-frente', 'puxador frontal': 'puxada-frente', 'pulley frente': 'puxada-frente', 'puxada': 'puxada-frente',
-  'remada sentada': 'remada-baixa', 'remada serrote': 'remada-unilateral', serrote: 'remada-unilateral', 'triceps pulley': 'triceps-polia', 'triceps corda': 'triceps-polia', 'triceps': 'triceps-polia',
+  'remada sentada': 'remada-baixa', 'remada serrote': 'remada-unilateral', serrote: 'remada-unilateral', 'triceps pulley': 'triceps-polia', 'triceps corda': 'triceps-corda', 'triceps': 'triceps-polia',
   rosca: 'rosca-direta', 'biceps barra': 'rosca-direta', 'desenvolvimento ombro': 'desenvolvimento-halteres', 'desenvolvimento': 'desenvolvimento-halteres', 'desenvolvimento militar': 'desenvolvimento-em-pe',
   'flexao braco': 'flexao', 'flexao solo': 'flexao', 'passada': 'avanco', afundo: 'avanco', 'panturrilha': 'panturrilha-pe', 'gemeo pe': 'panturrilha-pe', 'elevacao pelvica': 'elevacao-quadril', 'mergulho': 'paralelas',
   'prancha abdominal': 'prancha', 'prancha frontal': 'prancha', bulgaro: 'agachamento-bulgaro', 'caminhada fazendeiro': 'farmers-walk',
+  bicicleta: 'bicicleta', bike: 'bicicleta', 'bicicleta ergometrica': 'bicicleta', 'caminhada inclinada': 'caminhada-inclinada', 'esteira inclinada': 'caminhada-inclinada', esteira: 'caminhada-esteira', caminhada: 'caminhada-esteira',
+  'supino maquina': 'supino-maquina', 'supino reto maquina': 'supino-maquina', 'supino inclinado maquina': 'supino-inclinado-maquina', 'mobilidade ombro': 'mobilidade-ombros', extensora: 'cadeira-extensora',
+  'crucifixo maquina': 'crucifixo-maquina', 'peck deck': 'crucifixo-maquina', voador: 'crucifixo-maquina', martelo: 'rosca-martelo',
 };
 const apelidos = new Map(Object.entries(APELIDOS).map(([k, id]) => [palavras(k).join(' '), id]));
+
+/** Id da biblioteca quando o nome é exatamente o mesmo exercício (ou um apelido dele); não aceita palpite. */
+export function mesmoExercicio(nome: string, biblioteca: Record<Id, { nome: string }>): Id | null {
+  const chave = (s: string) => palavras(s).sort().join(' '), alvo = chave(nome);
+  const apelido = apelidos.get(palavras(nome).join(' '));
+  return Object.keys(biblioteca).find((id) => chave(biblioteca[id].nome) === alvo) ?? (apelido && apelido in biblioteca ? apelido : null);
+}
 
 /** Só casa quando tudo o que foi escrito cabe no exercício; "supino máquina" não vira supino reto. */
 export function encontrar(nome: string, biblioteca: Exercicio[]): { exercicio: Exercicio | null; certeza: boolean } {

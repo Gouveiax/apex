@@ -32,12 +32,12 @@ describe('leitura das linhas', () => {
   it('texto vazio ou sem treino não cria nada', () => { expect(lerLista('').fichas).toEqual([]); expect(lerLista('oi\n123\n3x10').fichas).toEqual([]); });
 });
 describe('reconhecimento do exercício', () => {
-  it.each([['Supino', 'supino-reto'], ['supino reto com barra', 'supino-reto'], ['Stiff', 'terra-romeno'], ['stiff com barra', 'terra-romeno'], ['Triceps corda', 'triceps-polia'], ['Tríceps na polia', 'triceps-polia'], ['Puxada frontal', 'puxada-frente'], ['Lat pulldown', 'puxada-frente'], ['Agachamento', 'agachamento-livre'],
+  it.each([['Supino', 'supino-reto'], ['supino reto com barra', 'supino-reto'], ['Stiff', 'terra-romeno'], ['stiff com barra', 'terra-romeno'], ['Triceps corda', 'triceps-corda'], ['Tríceps pulley', 'triceps-polia'], ['Supino máquina', 'supino-maquina'], ['Supino reto na máquina', 'supino-maquina'], ['Cadeira extensora', 'cadeira-extensora'], ['Rosca martelo', 'rosca-martelo'], ['Bicicleta', 'bicicleta'], ['Caminhada inclinada', 'caminhada-inclinada'], ['Tríceps na polia', 'triceps-polia'], ['Puxada frontal', 'puxada-frente'], ['Lat pulldown', 'puxada-frente'], ['Agachamento', 'agachamento-livre'],
     ['Agachamento goblet', 'agachamento-goblet'], ['farmers walk', 'farmers-walk'], ["Farmer's walk", 'farmers-walk'], ['Leg press', 'leg-press'], ['Elevação lateral', 'elevacao-lateral'], ['Flexões', 'flexao'], ['Panturrilha em pé', 'panturrilha-pe'], ['Remada serrote', 'remada-unilateral']])('%s', (n, id) => {
     expect(encontrar(n, biblioteca)).toMatchObject({ exercicio: { id }, certeza: true });
   });
-  it.each(['Supino máquina', 'Supino reto com halteres', 'Cadeira extensora', 'Crucifixo', 'Panturrilha sentado', 'Rosca martelo', 'Xyz'])('não força: %s', (n) => { expect(encontrar(n, biblioteca).exercicio).toBeNull(); });
-  it('ambíguo pede confirmação', () => { expect(encontrar('Remada', biblioteca)).toMatchObject({ certeza: false }); });
+  it.each(['Supino declinado', 'Supino reto com halteres', 'Crucifixo inverso', 'Panturrilha sentado', 'Rosca Scott', 'Xyz'])('não força: %s', (n) => { expect(encontrar(n, biblioteca).exercicio).toBeNull(); });
+  it('ambíguo pede confirmação', () => { for (const n of ['Remada', 'Crucifixo']) expect(encontrar(n, biblioteca)).toMatchObject({ certeza: false }); });
   it.each([['Cadeira extensora', 'quadriceps'], ['Crucifixo', 'peito'], ['Crucifixo inverso', 'ombros'], ['Rosca martelo', 'biceps'], ['Panturrilha sentado', 'panturrilhas'], ['Bicicleta', 'quadriceps'], ['Caminhada inclinada', 'gluteos'], ['Xyz', null]])('palpite de músculo: %s', (n, m) => { expect(palpite(n).musculo).toBe(m); });
 });
 describe('gravação', () => {

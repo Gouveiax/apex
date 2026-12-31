@@ -2,13 +2,25 @@ import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link } from 'react-router-dom';
 import { ativos, banco } from '../../dados/banco';
+import { demonstracaoDe, idDoModelo } from '../../dados/demonstracoes';
 import { EQUIPAMENTOS, MUSCULOS } from '../../formato';
-import type { Equipamento, Musculo } from '../../tipos';
+import type { Equipamento, Exercicio, Musculo } from '../../tipos';
 import { buscar } from './busca';
+import '../../componentes/demonstracao.css';
 import './exercicios.css';
 
+function Miniatura({ exercicio }: { exercicio: Exercicio }) {
+  const d = demonstracaoDe(exercicio);
+  return <span className="ex-mini">{d && <img src={d.quadros.at(-1)} alt="" loading="lazy" />}</span>;
+}
+
 export function Exercicios() {
-  const lista = useLiveQuery(async () => ativos(await banco.exercicios.toArray()));
+  const lista = useLiveQuery(async () => {
+    const todos = ativos(await banco.exercicios.toArray());
+    // Exercício próprio igual a um da biblioteca: mostra só o da pessoa, que é o das fichas dela.
+    const repetidos = new Set(todos.filter((e) => e.personalizado).map(idDoModelo));
+    return todos.filter((e) => e.personalizado || !repetidos.has(e.id));
+  });
   const [texto, setTexto] = useState('');
   const [musculo, setMusculo] = useState<Musculo | ''>('');
   const [equipamento, setEquipamento] = useState<Equipamento | ''>('');
@@ -37,7 +49,7 @@ export function Exercicios() {
         : !filtrados.length ? <p className="apagado">{lista!.length ? 'Nenhum exercício com essa busca.' : 'Ainda não há exercícios.'}</p>
         : <ul className="lista">{filtrados.map((e) => (
           <li key={e.id}><Link className="linha" to={`/exercicios/${e.id}`}>
-            <span><strong>{e.nome}</strong><br /><span className="apagado pequeno">{e.musculosPrincipais.map((m) => MUSCULOS[m]).join(', ')}</span></span>
+            <Miniatura exercicio={e} /><span className="ex-nome"><strong>{e.nome}</strong><br /><span className="apagado pequeno">{e.musculosPrincipais.map((m) => MUSCULOS[m]).join(', ')}</span></span>
           </Link></li>))}</ul>}
     </main>
   );
