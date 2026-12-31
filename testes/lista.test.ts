@@ -17,6 +17,7 @@ describe('leitura das linhas', () => {
     ['• Supino reto 3 séries de 10 a 12 repetições', 'Supino reto', 3, 10, 12, 'reps'], ['4x12 Supino reto', 'Supino reto', 4, 12, 12, 'reps'], ['Supino reto (3x12/10/8)', 'Supino reto', 3, 8, 12, 'reps'],
     ['Prancha 3x30s', 'Prancha', 3, 30, 30, 's'], ['Prancha 3x1min', 'Prancha', 3, 60, 60, 's'], ['Prancha 3 x 30 a 45 seg', 'Prancha', 3, 30, 45, 's'],
     ["Farmer's walk 3x20m", "Farmer's walk", 3, 20, 20, 'm'], ['Corrida 5x100 metros', 'Corrida', 5, 100, 100, 'm'], ['Leg press 45 4x10', 'Leg press 45', 4, 10, 10, 'reps'],
+    ['Caminhada inclinada 1x20-30min', 'Caminhada inclinada', 1, 1200, 1800, 's'],
     ['**Supino reto** 3×10', 'Supino reto', 3, 10, 10, 'reps'], ['Flexão 3x até a falha', 'Flexão', 3, 8, 15, 'reps'],
   ])('%s', (texto, nome, series, min, max, unidade) => { expect(uma(texto)).toMatchObject({ nome, series, min, max, unidade }); });
   it.each([['Supino 3x10 descanso 90s', 90], ['Supino 3x10, descanso: 2min', 120], ['Supino 3x10 intervalo 1min30', 90], ["Supino 3x10 desc. 1'30", 90], ['Supino 3x10', null]])('descanso em "%s"', (t, s) => {
@@ -37,7 +38,7 @@ describe('reconhecimento do exercício', () => {
   });
   it.each(['Supino máquina', 'Supino reto com halteres', 'Cadeira extensora', 'Crucifixo', 'Panturrilha sentado', 'Rosca martelo', 'Xyz'])('não força: %s', (n) => { expect(encontrar(n, biblioteca).exercicio).toBeNull(); });
   it('ambíguo pede confirmação', () => { expect(encontrar('Remada', biblioteca)).toMatchObject({ certeza: false }); });
-  it.each([['Cadeira extensora', 'quadriceps'], ['Crucifixo', 'peito'], ['Crucifixo inverso', 'ombros'], ['Rosca martelo', 'biceps'], ['Panturrilha sentado', 'panturrilhas'], ['Xyz', null]])('palpite de músculo: %s', (n, m) => { expect(palpite(n).musculo).toBe(m); });
+  it.each([['Cadeira extensora', 'quadriceps'], ['Crucifixo', 'peito'], ['Crucifixo inverso', 'ombros'], ['Rosca martelo', 'biceps'], ['Panturrilha sentado', 'panturrilhas'], ['Bicicleta', 'quadriceps'], ['Caminhada inclinada', 'gluteos'], ['Xyz', null]])('palpite de músculo: %s', (n, m) => { expect(palpite(n).musculo).toBe(m); });
 });
 describe('gravação', () => {
   beforeEach(async () => { await banco.delete(); await banco.open(); await iniciarDados(); });

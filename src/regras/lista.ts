@@ -41,7 +41,7 @@ function lerLinha(original: string): LinhaLida | null {
   if (series > 20) { avisos.push('Séries limitadas a 20.'); series = 20; }
   const nome = t.replace(achado, ' ').replace(/[([{][^)\]}]*$|[()[\]{}]/g, ' ').replace(/\s+/g, ' ').replace(/^[\s\-–—•*·:;,.|=]+|[\s\-–—•*·:;,.|=]+$/g, '').trim();
   if (!/\p{L}{2}/u.test(nome)) return null;
-  return { chave: original, nome: nome[0].toUpperCase() + nome.slice(1), series, min: limitar(min, 1, 1000), max: limitar(max, 1, 1000), unidade, descansoSeg, avisos };
+  return { chave: original, nome: nome[0].toUpperCase() + nome.slice(1), series, min: limitar(min, 1, 3600), max: limitar(max, 1, 3600), unidade, descansoSeg, avisos };
 }
 
 export function lerLista(texto: string): Leitura {
@@ -98,6 +98,7 @@ export function encontrar(nome: string, biblioteca: Exercicio[]): { exercicio: E
 }
 
 const PISTAS: [RegExp, Musculo, Padrao][] = [
+  [/bicicleta|bike|spinning|escada/, 'quadriceps', 'agachar'], [/caminhada|esteira|corrida|trote|eliptico|\bremo\b/, 'gluteos', 'quadril'],
   [/extensora|hack|agacha|leg press|sissy|passada|afundo/, 'quadriceps', 'agachar'], [/flexora|posterior de coxa|stiff|bom dia|nordic/, 'posteriores', 'quadril'],
   [/gluteo|pelvica|abdutora|coice/, 'gluteos', 'quadril'], [/adutora/, 'adutores', 'agachar'], [/panturrilha|gemeo|soleo/, 'panturrilhas', 'panturrilha'],
   [/triceps|testa|frances|mergulho/, 'triceps', 'bracos'], [/biceps|rosca|scott|martelo/, 'biceps', 'bracos'], [/punho|antebraco/, 'antebracos', 'bracos'],

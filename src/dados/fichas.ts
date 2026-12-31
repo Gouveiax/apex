@@ -171,7 +171,7 @@ export function excluirExercicio(id: Id): Promise<void> {
 }
 
 export type CampoItem = 'series' | 'alvoMin' | 'alvoMax' | 'rirAlvo' | 'descansoSeg';
-const LIMITES: Record<CampoItem, [number, number]> = { series: [1, 20], alvoMin: [1, 1000], alvoMax: [1, 1000], rirAlvo: [0, 4], descansoSeg: [1, 900] };
+const LIMITES: Record<CampoItem, [number, number]> = { series: [1, 20], alvoMin: [1, 3600], alvoMax: [1, 3600], rirAlvo: [0, 4], descansoSeg: [1, 900] };
 
 /** Devolve só o que pode ser gravado e o erro de cada campo recusado. */
 export function validarItem(texto: Record<CampoItem, string>): { valores: Partial<Record<CampoItem, number>>; erros: Partial<Record<CampoItem, string>> } {
