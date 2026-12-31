@@ -50,7 +50,7 @@ export function App() {
   const perfil = useLiveQuery(() => banco.perfil.get(PERFIL_ID));
   useEffect(() => { if (perfil) document.documentElement.dataset.tema = perfil.tema; }, [perfil]);
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
       <Routes>
         <Route path="/" element={<Hoje />} />
         <Route path="/treino/:id" element={<ModoTreino />} />

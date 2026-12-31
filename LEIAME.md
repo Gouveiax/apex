@@ -17,6 +17,8 @@ Abra o endereço que aparecer. Os dados ficam no navegador usado, separados dos 
 
 O app precisa estar em um endereço `https` para ser instalado e funcionar sem internet.
 
+No GitHub Pages: `BASE=/apex/ npm run build`, depois copie `dist/index.html` para `dist/404.html`. Em outra hospedagem:
+
 1. `npm run build` gera a pasta `dist`.
 2. Publique a pasta `dist` em uma hospedagem de site estático, com todas as rotas apontando para `index.html`.
 3. Abra o endereço no celular e escolha "Adicionar à Tela de Início".

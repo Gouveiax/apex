@@ -32,7 +32,7 @@ export function Logos() {
   return (
     <main>
       <section className="capa noite logos">
-        <img src="/fotos/montanha.jpg" alt="" />
+        <img src={`${import.meta.env.BASE_URL}fotos/montanha.jpg`} alt="" />
         <header><strong className="marca">LOGOS</strong><span className="pequeno">{new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: 'numeric', month: 'long' })}</span></header>
         <blockquote className={dia.texto.length > 130 ? 'longo' : ''}><p>{dia.texto}</p><cite>{dia.referencia}, {dia.traducao}</cite></blockquote>
         <div className="lg-pe">

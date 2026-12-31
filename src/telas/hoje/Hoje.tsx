@@ -70,7 +70,7 @@ export function Hoje() {
   return (
     <main>
       <section className="capa noite inicio">
-        <img src="/fotos/atleta.jpg" alt="" />
+        <img src={`${import.meta.env.BASE_URL}fotos/atleta.jpg`} alt="" />
         <header><div><strong className="marca">APEX</strong><p className="lema">AD SUMMA PER DISCIPLINAM</p></div>
           <p className="pequeno">{hora < 5 || hora >= 18 ? 'Boa noite' : hora < 12 ? 'Bom dia' : 'Boa tarde'}{nome && `, ${nome}`}</p></header>
         <Link className={`verso ${verso.texto.length > 90 ? 'longo' : ''}`} to="/logos"><p>{verso.texto}</p><span>{verso.referencia}</span></Link>

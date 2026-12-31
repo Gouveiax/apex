@@ -38,7 +38,7 @@ export function PaginaExercicio() {
   const atencao = musculosDeAtencao(e, perfil), limitacao = impedimento(e, perfil) === 'limitação';
   return (
     <main>
-      <section className={`capa noite ex-capa ${foto}`}><img src={`/fotos/${foto}.jpg`} alt="" />
+      <section className={`capa noite ex-capa ${foto}`}><img src={`${import.meta.env.BASE_URL}fotos/${foto}.jpg`} alt="" />
         <button type="button" className="botao ex-voltar" onClick={() => (window.history.state?.idx > 0 ? navegar(-1) : navegar('/exercicios'))}>Voltar</button>
         <header><h1>{e.nome}</h1><p className="pequeno">{e.nomeEn && <span lang="en">{e.nomeEn}. </span>}{NIVEIS[e.nivel]}.</p></header></section>
       <div className="tela ex-resto">
